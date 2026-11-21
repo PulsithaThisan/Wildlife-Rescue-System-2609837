@@ -7,7 +7,7 @@ public class Reporter extends Person {
     private final boolean isStaff;
 
     //Define the constructor and call the super class
-    public Reporter (String name, String phone, String email, String role, boolean isStaff) {
+    public Reporter (String name, String phone, String email, boolean isStaff) {
         super(name, phone, email);
         this.isStaff = isStaff;
     }
