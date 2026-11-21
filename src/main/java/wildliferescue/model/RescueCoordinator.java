@@ -1,13 +1,13 @@
 package wildliferescue.model;
 
 //Set class to a subclass of Person
-public class RescueCordinator extends Person {
+public class RescueCoordinator extends Person {
 
     //Define the variables
     private final String staffID ;
 
     //Define the constructor and call the super class
-    public RescueCordinator (String name, String phone, String email, String staffID) {
+    public RescueCoordinator (String name, String phone, String email, String staffID) {
         super(name, phone, email);
         this.staffID = staffID;
     }
