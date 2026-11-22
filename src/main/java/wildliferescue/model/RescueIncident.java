@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
+import wildliferescue.exception.MissingLocationException;
 import wildliferescue.model.enums.AnimalCondition;
 import wildliferescue.model.enums.EquipmentType;
 import wildliferescue.model.enums.IncidentStatus;
@@ -29,8 +30,13 @@ public class RescueIncident {
 
     //Construtor for the rescue incident class
     public RescueIncident(String incidentID, Animal animal, AnimalCondition condition, String location, RiskLevel risk,
-            int noOfAnimals, boolean isImmediateDanger, Set<EquipmentType> requiredEquipment, Reporter reporter,
-            IncidentStatus status, PriorityLevel priorityLevel, int priorityScore) {
+            int noOfAnimals, boolean isImmediateDanger, Set<EquipmentType> requiredEquipment, Reporter reporter) throws MissingLocationException{
+
+        //Added a conditon to precheck if location is valid
+        if (location == null || location.isBlank()) {
+            throw new MissingLocationException ("Location is required");
+        }
+
         this.incidentID = incidentID;
         this.animal = animal;
         this.condition = condition;
@@ -40,9 +46,7 @@ public class RescueIncident {
         this.isImmediateDanger = isImmediateDanger;
         this.requiredEquipment = new HashSet<>(requiredEquipment);
         this.reporter = reporter;
-        this.status = status;
-        this.priorityLevel = priorityLevel;
-        this.priorityScore = priorityScore;
+        this.status = IncidentStatus.PENDING_ASSIGNMENT;    
     }
 
     //Getters and setters
