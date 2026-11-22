@@ -9,7 +9,7 @@ import wildliferescue.exception.InvalidAnimalTypeException;
 public enum AnimalType {
     BIRD,
     MAMMAL,
-    REPTILES;
+    REPTILE;
 
     //Defining the method to check the ENUM and relavent error if invalid
     public static AnimalType validateType (String type) throws InvalidAnimalTypeException {

@@ -40,7 +40,7 @@ public class RescueIncident {
         this.incidentID = incidentID;
         this.animal = animal;
         this.condition = condition;
-        this.location = location;
+        this.location = location.trim();
         this.risk = risk;
         this.noOfAnimals = noOfAnimals;
         this.isImmediateDanger = isImmediateDanger;
@@ -59,7 +59,7 @@ public class RescueIncident {
     public String getLocation() { return this.location; }
     public RiskLevel getRisk() { return this.risk; }
     public int getNoOfAnimals() { return this.noOfAnimals; }
-    public boolean isImmediateDanger() { return this.isImmediateDanger; }
+    public boolean getImmediateDanger() { return this.isImmediateDanger; }
     public Set<EquipmentType> getRequiredEquipment() { return Collections.unmodifiableSet(requiredEquipment); }
     public Reporter getReporter() { return this.reporter; }
     public void setStatus(IncidentStatus status) { this.status = status; }
