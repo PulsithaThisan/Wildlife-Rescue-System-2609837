@@ -43,10 +43,7 @@ public class RescueTeam {
             errors.add("At least one rescue skill is required");
         }
         if (maxNoSimulIncidents < 1) {
-            errors.add("Max number of simultaneous incidents may not be 0 or negative");
-        }
-        if (equipment == null){
-            errors.add("Equpment may not be 0 or negative");
+            errors.add("Max number of simultaneous incidents must be at least 1");
         }
 
         //Checks if any errors are detected
@@ -59,7 +56,7 @@ public class RescueTeam {
         this.members = new ArrayList <>(members);
         this.animalCategories = new HashSet<>(animalCategories);
         this.skills = new HashSet<>(skills);
-        this.equipment = new HashSet<>(equipment);
+        this.equipment = (equipment == null) ? new HashSet<>() : new HashSet<>(equipment);
         this.status = TeamStatus.AVAILABLE;
         this.maxNoSimulIncidents = maxNoSimulIncidents;
     }
