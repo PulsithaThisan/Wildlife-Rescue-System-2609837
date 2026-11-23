@@ -88,6 +88,11 @@ public class TeamManager {
         //Clean the team ID before passing the value
         searchTeamID = searchTeamID.trim().toUpperCase();
 
+        //Condition to avoid blank or null crashes
+        if (searchTeamID == null || searchTeamID.isBlank()) {
+            throw new TeamNotFoundException ("Team ID is required");
+        }
+
         //This will obtain the rescue team and create an exception if the team is invalid
         RescueTeam team = teams.get(searchTeamID);
         if (team == null) {
