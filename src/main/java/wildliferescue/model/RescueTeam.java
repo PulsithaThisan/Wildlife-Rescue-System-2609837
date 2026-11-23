@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Set;
 
 import wildliferescue.exception.InvalidTeamInformationException;
+import wildliferescue.exception.TeamUnavailableException;
 import wildliferescue.model.enums.AnimalType;
 import wildliferescue.model.enums.TeamStatus;
 
@@ -74,5 +75,45 @@ public class RescueTeam {
     public List<String> getActiveIncidents () { return Collections.unmodifiableList(activeIncidentsIds); }
     public void setStatus (TeamStatus status) { this.status = status; }
     public void setMaxNoSimulIncidents (int maxNoSimulIncidents) { this.maxNoSimulIncidents = maxNoSimulIncidents; }
+
+    public boolean hasCapacity () {
+        return (status != TeamStatus.UNAVAILABLE && (maxNoSimulIncidents > activeIncidentsIds.size()));
+    }
+
+    //This method allows to add incidents id to a team in order to track its assignments
+    public synchronized void addIncident (String incidentID)throws TeamUnavailableException{ 
+        //Checks if the incident id is valid
+        if (incidentID == null || incidentID.isBlank()) {
+            throw new IllegalArgumentException ("Incident ID is required");
+        }
+
+        //Checks if the current icident is adde to the list
+        if (activeIncidentsIds.contains(incidentID)) { return; }
+
+        //Checks if the team is able to handel another incident
+        if (!hasCapacity ()) {
+            throw new TeamUnavailableException ("Team " + teamID + " is unavailable or at full capacity");
+        }
+
+        activeIncidentsIds.add(incidentID);
+        status = TeamStatus.ASSIGNED;
+    }
+
+    //This method checks if an incident is added and removes if it is found
+    public synchronized boolean removeIncident (String incidentID) throws IllegalArgumentException{
+        //Checks if the incident id is valid
+        if (incidentID == null || incidentID.isBlank()) {
+            throw new IllegalArgumentException ("Incident ID is required");
+        }
+
+        //Removed the incident id if found
+        boolean removed = activeIncidentsIds.remove(incidentID);
+
+        //Sets the team status to available if the number of active incidents is 0
+        if (removed && activeIncidentsIds.isEmpty() && status != TeamStatus.UNAVAILABLE) {
+            status = TeamStatus.AVAILABLE; 
+        }
+        return removed;
+    }
 
 }

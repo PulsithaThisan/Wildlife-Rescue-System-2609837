@@ -14,7 +14,6 @@ import wildliferescue.model.Equipment;
 import wildliferescue.model.RescueTeam;
 import wildliferescue.model.TeamMember;
 import wildliferescue.model.enums.AnimalType;
-import wildliferescue.model.enums.TeamStatus;
 
 public class TeamManager {
     
@@ -74,8 +73,7 @@ public class TeamManager {
 
         //This loop will loop through the registered team list and check if the status is available
         for (Map.Entry <String, RescueTeam> entry : teams.entrySet()) {
-            if (entry.getValue().getStatus() != TeamStatus.UNAVAILABLE && 
-                entry.getValue().getActiveIncidents().size() < entry.getValue().getMaxNoSimulIncidents()) {
+            if (entry.getValue().hasCapacity()) {
                 availableTeams.add(entry.getValue());
             }
         }
@@ -85,13 +83,13 @@ public class TeamManager {
 
     //This method will search a team from the registered team list and throw a exception if the team is not found
     public RescueTeam searchTeam (String searchTeamID) throws TeamNotFoundException{
-        //Clean the team ID before passing the value
-        searchTeamID = searchTeamID.trim().toUpperCase();
-
         //Condition to avoid blank or null crashes
         if (searchTeamID == null || searchTeamID.isBlank()) {
             throw new TeamNotFoundException ("Team ID is required");
         }
+
+        //Clean the team ID before passing the value
+        searchTeamID = searchTeamID.trim().toUpperCase();
 
         //This will obtain the rescue team and create an exception if the team is invalid
         RescueTeam team = teams.get(searchTeamID);
