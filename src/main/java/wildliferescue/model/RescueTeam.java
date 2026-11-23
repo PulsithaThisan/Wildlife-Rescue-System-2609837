@@ -23,13 +23,13 @@ public class RescueTeam {
 
     //Construtor for the rescue team class
     public RescueTeam (String teamID, List<TeamMember> members, Set<AnimalType> animalCategories, Set<String> skills, 
-                        Set<Equipment> equipment, TeamStatus status, int maxNoSimulIncidents) {
+                        Set<Equipment> equipment, int maxNoSimulIncidents) {
         this.teamID = teamID;
         this.members = new ArrayList <>(members);
         this.animalCategories = new HashSet<>(animalCategories);
         this.skills = new HashSet<>(skills);
         this.equipment = new HashSet<>(equipment);
-        this.status = status;
+        this.status = TeamStatus.AVAILABLE;
         this.maxNoSimulIncidents = maxNoSimulIncidents;
     }
 
