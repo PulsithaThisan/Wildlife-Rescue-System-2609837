@@ -27,29 +27,32 @@ public class RescueTeam {
                         Set<Equipment> equipment, int maxNoSimulIncidents) throws InvalidTeamInformationException {
 
         //Created a array list to store all the applicable errors
-        ArrayList <String> erros = new ArrayList<>();
+        ArrayList <String> errors = new ArrayList<>();
 
         //Added a validation check before the object is created to act as a rule set before creating an object
         if (teamID == null || teamID.isBlank()) {
-            erros.add("Team ID is required");
+            errors.add("Team ID is required");
         }
         if (members == null || members.isEmpty()) {
-            erros.add("At least one member is required");
+            errors.add("At least one member is required");
         }
         if (animalCategories == null || animalCategories.isEmpty()){
-            erros.add("At least one animal category is required");
+            errors.add("At least one animal category is required");
         }
         if (skills == null || skills.isEmpty()){
-            erros.add("At least one rescue skill is required");
+            errors.add("At least one rescue skill is required");
         }
         if (maxNoSimulIncidents < 1) {
-            erros.add("Max number of simultaneous incidents may not be 0 or negative");
+            errors.add("Max number of simultaneous incidents may not be 0 or negative");
+        }
+        if (equipment == null){
+            errors.add("Equpment may not be 0 or negative");
         }
 
         //Checks if any errors are detected
         //If errors are detected throw and exception
-        if (erros.size() > 1) {
-            throw new InvalidTeamInformationException (String.join("\n", erros));
+        if (!errors.isEmpty()) {
+            throw new InvalidTeamInformationException (String.join("\n", errors));
         }
 
         this.teamID = teamID;
