@@ -74,7 +74,8 @@ public class TeamManager {
 
         //This loop will loop through the registered team list and check if the status is available
         for (Map.Entry <String, RescueTeam> entry : teams.entrySet()) {
-            if (entry.getValue().getStatus() == TeamStatus.AVAILABLE) {
+            if (entry.getValue().getStatus() != TeamStatus.UNAVAILABLE && 
+                entry.getValue().getActiveIncidents().size() < entry.getValue().getMaxNoSimulIncidents()) {
                 availableTeams.add(entry.getValue());
             }
         }
