@@ -1,21 +1,25 @@
 package wildliferescue.service;
 
+//Importing relavent packages and other codes
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import wildliferescue.exception.InvalidTeamInformationException;
+import wildliferescue.exception.TeamNotFoundException;
 import wildliferescue.model.Equipment;
 import wildliferescue.model.RescueTeam;
 import wildliferescue.model.TeamMember;
 import wildliferescue.model.enums.AnimalType;
+import wildliferescue.model.enums.TeamStatus;
 
 public class TeamManager {
     
     //Defining the varaibles to its initial state
-    private Map <String, RescueTeam> teams;
+    private final Map <String, RescueTeam> teams;
     private final IdGenerator id;
 
     //No parameter constructor is made, used if no previous teams have been registered
@@ -41,10 +45,7 @@ public class TeamManager {
             errors.add("At least one rescue skill is required");
         }
         if (maxNoSimulIncidents < 1) {
-            errors.add("Max number of simultaneous incidents may not be 0 or negative");
-        }
-        if (equipment == null){
-            errors.add("Equpment may not be 0 or negative");
+            errors.add("Max number of simultaneous incidents must be at least 1");
         }
 
         //Checks if any errors are detected
@@ -62,5 +63,36 @@ public class TeamManager {
 
         //Return the registered team
         return registerdTeam;
+    }
+
+    //This method will provide a Map of all the registered teams
+    public Map<String, RescueTeam> getAllTeams () { return Collections.unmodifiableMap(teams); }
+
+    //This method will return all the available teams
+    public List <RescueTeam> getAvailableTeams () {
+        List <RescueTeam> availableTeams = new ArrayList<>();
+
+        //This loop will loop through the registered team list and check if the status is available
+        for (Map.Entry <String, RescueTeam> entry : teams.entrySet()) {
+            if (entry.getValue().getStatus() == TeamStatus.AVAILABLE) {
+                availableTeams.add(entry.getValue());
+            }
+        }
+
+        return availableTeams;
+    }
+
+    //This method will search a team from the registered team list and throw a exception if the team is not found
+    public RescueTeam searchTeam (String searchTeamID) throws TeamNotFoundException{
+        //Clean the team ID before passing the value
+        searchTeamID = searchTeamID.trim().toUpperCase();
+
+        //This will obtain the rescue team and create an exception if the team is invalid
+        RescueTeam team = teams.get(searchTeamID);
+        if (team == null) {
+            throw new TeamNotFoundException ("No team was found with the ID - " + searchTeamID);
+        }
+
+        return team;
     }
 }
