@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import wildliferescue.exception.InvalidTeamInformationException;
 import wildliferescue.model.enums.AnimalType;
 import wildliferescue.model.enums.TeamStatus;
 
@@ -23,7 +24,34 @@ public class RescueTeam {
 
     //Construtor for the rescue team class
     public RescueTeam (String teamID, List<TeamMember> members, Set<AnimalType> animalCategories, Set<String> skills, 
-                        Set<Equipment> equipment, int maxNoSimulIncidents) {
+                        Set<Equipment> equipment, int maxNoSimulIncidents) throws InvalidTeamInformationException {
+
+        //Created a array list to store all the applicable errors
+        ArrayList <String> erros = new ArrayList<>();
+
+        //Added a validation check before the object is created to act as a rule set before creating an object
+        if (teamID == null || teamID.isBlank()) {
+            erros.add("Team ID is required");
+        }
+        if (members == null || members.isEmpty()) {
+            erros.add("At least one member is required");
+        }
+        if (animalCategories == null || animalCategories.isEmpty()){
+            erros.add("At least one animal category is required");
+        }
+        if (skills == null || skills.isEmpty()){
+            erros.add("At least one rescue skill is required");
+        }
+        if (maxNoSimulIncidents < 1) {
+            erros.add("Max number of simultaneous incidents may not be 0 or negative");
+        }
+
+        //Checks if any errors are detected
+        //If errors are detected throw and exception
+        if (erros.size() > 1) {
+            throw new InvalidTeamInformationException (String.join("\n", erros));
+        }
+
         this.teamID = teamID;
         this.members = new ArrayList <>(members);
         this.animalCategories = new HashSet<>(animalCategories);
