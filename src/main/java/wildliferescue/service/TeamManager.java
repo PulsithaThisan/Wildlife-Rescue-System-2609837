@@ -10,6 +10,7 @@ import java.util.Set;
 
 import wildliferescue.exception.InvalidTeamInformationException;
 import wildliferescue.exception.TeamNotFoundException;
+import wildliferescue.exception.UnableToRemoveTeamException;
 import wildliferescue.model.Equipment;
 import wildliferescue.model.RescueTeam;
 import wildliferescue.model.TeamMember;
@@ -97,6 +98,21 @@ public class TeamManager {
             throw new TeamNotFoundException ("No team was found with the ID - " + searchTeamID);
         }
 
+        return team;
+    }
+
+    //This method will remove a given team from the registered teams
+    public synchronized RescueTeam removeTeam (String teamID) throws TeamNotFoundException, UnableToRemoveTeamException {
+        RescueTeam team = searchTeam(teamID);
+
+        //Checks if the team has any pending assignments
+        if (!team.getActiveIncidents().isEmpty()) {
+            throw new UnableToRemoveTeamException ("Team " + team.getTeamID()
+                + " cannot be removed: it still has " + team.getActiveIncidents().size() + " active incident(s)");
+        }
+
+        //Remove team from the saved list of teams
+        teams.remove(team.getTeamID());
         return team;
     }
 }

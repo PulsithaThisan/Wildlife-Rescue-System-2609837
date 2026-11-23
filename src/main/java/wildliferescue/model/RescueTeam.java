@@ -76,6 +76,7 @@ public class RescueTeam {
     public void setStatus (TeamStatus status) { this.status = status; }
     public void setMaxNoSimulIncidents (int maxNoSimulIncidents) { this.maxNoSimulIncidents = maxNoSimulIncidents; }
 
+    //Checks if a team is able to undertake more incidentss
     public boolean hasCapacity () {
         return (status != TeamStatus.UNAVAILABLE && (maxNoSimulIncidents > activeIncidentsIds.size()));
     }
