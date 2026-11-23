@@ -21,6 +21,7 @@ public class RescueTeam {
     private final Set<Equipment> equipment;
     private TeamStatus status;
     private int maxNoSimulIncidents;
+    private final List<String> activeIncidentsIds;
 
     //Construtor for the rescue team class
     public RescueTeam (String teamID, List<TeamMember> members, Set<AnimalType> animalCategories, Set<String> skills, 
@@ -59,6 +60,7 @@ public class RescueTeam {
         this.equipment = (equipment == null) ? new HashSet<>() : new HashSet<>(equipment);
         this.status = TeamStatus.AVAILABLE;
         this.maxNoSimulIncidents = maxNoSimulIncidents;
+        this.activeIncidentsIds = new ArrayList <>();
     }
 
     //Getters and setters
@@ -69,6 +71,7 @@ public class RescueTeam {
     public Set<Equipment> getEquipment () { return Collections.unmodifiableSet(equipment); }
     public TeamStatus getStatus () { return this.status; }
     public int getMaxNoSimulIncidents () { return this.maxNoSimulIncidents; }
+    public List<String> getActiveIncidents () { return Collections.unmodifiableList(activeIncidentsIds); }
     public void setStatus (TeamStatus status) { this.status = status; }
     public void setMaxNoSimulIncidents (int maxNoSimulIncidents) { this.maxNoSimulIncidents = maxNoSimulIncidents; }
 
