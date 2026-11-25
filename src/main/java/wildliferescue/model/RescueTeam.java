@@ -198,4 +198,35 @@ public class RescueTeam {
         return null;
     }
 
+    //This method will allow to add new animal categories for rescue teams
+    public synchronized boolean addAnimalCategory (AnimalType category) throws UnableToEditTeamException{
+        //Checks if the category is null
+        if (category == null) {
+            throw new UnableToEditTeamException ("Animal category is required");      
+        }
+
+        return animalCategories.add(category);
+    }
+
+    //This method will allow users to remove exsisting animal categories
+    public synchronized void removeAnimalCategory (AnimalType category) throws UnableToEditTeamException {
+        //Checks if the category is null
+        if (category == null) {
+            throw new UnableToEditTeamException ("Animal category is required");      
+        }
+
+        //Check if the animal category exist in this team
+        if (!animalCategories.contains(category)) {
+            throw new UnableToEditTeamException (
+                "Animal category (%s) was not found in team %s".formatted(category, this.teamID));
+        }
+
+        //Check if this is the final animal category
+        if (animalCategories.size() == 1) {
+            throw new UnableToEditTeamException ("Unable to remove final animal category");
+        }
+
+        animalCategories.remove(category);
+    }
+
 }
