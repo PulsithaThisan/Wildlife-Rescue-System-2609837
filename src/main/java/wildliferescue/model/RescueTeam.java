@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import wildliferescue.exception.InvalidTeamInformationException;
@@ -229,4 +230,52 @@ public class RescueTeam {
         animalCategories.remove(category);
     }
 
+    //This method will allow users to add equipment into a team
+    public synchronized void addEquipment (Equipment newEquipment) throws UnableToEditTeamException{
+        //Checks if the new equipment is null
+        if (newEquipment == null) {
+            throw new UnableToEditTeamException ("Equipment is required");
+        }
+
+        //Check if the equipment already exist in the team
+        if (findEquipment(newEquipment) != null) {
+            throw new UnableToEditTeamException (
+                "Equipment (%s, %s) is already added to the team %s".formatted
+                (newEquipment.getName(), newEquipment.getModel(), this.teamID));
+        }
+
+        equipment.add(newEquipment);
+    }
+
+    //This method will allow users to remove equipment into a team
+    public synchronized void removeEquipment (Equipment removeEquipment) throws UnableToEditTeamException {
+        //Checks if the new equipment is null
+        if (removeEquipment == null) {
+            throw new UnableToEditTeamException ("Equipment is required");
+        }
+
+        //Check if the equipment  exists in the team
+        Equipment found = findEquipment(removeEquipment);
+        if (found == null) {
+            throw new UnableToEditTeamException (
+                "Equipment (%s, %s) is not added to the team %s".formatted
+                (removeEquipment.getName(), removeEquipment.getModel(), this.teamID));
+        }
+
+        equipment.remove(found);
+    }
+
+    //This is a helper method in order to check if the same equipment exsist
+    private Equipment findEquipment (Equipment find) {
+        for (Equipment current : equipment) {
+            if (Objects.equals(current.getModel(), find.getModel()) && 
+                current.getName().equalsIgnoreCase(find.getName()) &&
+                current.getType() == find.getType()) {
+                    return current;
+                }
+        }
+
+        return null;
+    }
+    
 }
