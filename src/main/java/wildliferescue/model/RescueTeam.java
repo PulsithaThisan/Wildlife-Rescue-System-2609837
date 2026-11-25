@@ -149,4 +149,53 @@ public class RescueTeam {
         skills.remove(skill.trim().toLowerCase());
     }
 
+    //This method will allow to add members into an already existing team
+    public synchronized void addMember (TeamMember member) throws UnableToEditTeamException{
+        //Checks if the member is null
+        if (member == null) {
+            throw new UnableToEditTeamException ("Member is required");
+        }
+
+        //Check if the member is already added into the team
+        if (findMember(member) != null) {
+            throw new UnableToEditTeamException ("Member %s is already added to team %s"
+                .formatted(member.getStaffID(), this.teamID));
+        }
+
+        members.add(member);
+    }
+
+    //This method will allow to remove members from the team
+    public synchronized void removeMember (TeamMember member) throws UnableToEditTeamException {
+        //Checks if the member is null
+        if (member == null) {
+            throw new UnableToEditTeamException ("Member is required");
+        }
+
+        //Checks if the team has this specific member
+        TeamMember find = findMember(member);
+        if (find == null) {
+            throw new UnableToEditTeamException ("The member %s is not with the team %s"
+                                            .formatted(member.getStaffID(), this.teamID));
+        }
+
+        //Checks if this is the last member
+        if (members.size () == 1) {
+            throw new UnableToEditTeamException ("Unable to remove the final team member");
+        }
+
+        members.remove(member);
+    }
+
+    //This is a helper method in order to find a team member exsist using staff id
+    private TeamMember findMember (TeamMember find) {
+        for (TeamMember current : members) {
+            if (current.getStaffID().equals(find.getStaffID())) {
+                return current;
+            }
+        }
+
+        return null;
+    }
+
 }
