@@ -9,6 +9,7 @@ import java.util.Set;
 
 import wildliferescue.exception.InvalidTeamInformationException;
 import wildliferescue.exception.TeamUnavailableException;
+import wildliferescue.exception.UnableToEditTeamException;
 import wildliferescue.model.enums.AnimalType;
 import wildliferescue.model.enums.TeamStatus;
 
@@ -115,6 +116,37 @@ public class RescueTeam {
             status = TeamStatus.AVAILABLE; 
         }
         return removed;
+    }
+
+    //This method will add a skill to the exsisting teams skill set
+    public synchronized boolean addSkill (String skill) throws UnableToEditTeamException {
+        //Checks if the skill is either null or empty
+        if (skill == null || skill.isBlank()) {
+            throw new UnableToEditTeamException ("Skill is required");
+        }
+
+        return skills.add(skill.trim().toLowerCase());
+    }
+
+    //This method will remove a skill from the exsisting skill set
+    public synchronized void removeSkill (String skill) throws UnableToEditTeamException {
+        //Checks if the skill is either null or empty
+        if (skill == null || skill.isBlank()) {
+            throw new UnableToEditTeamException ("Skill is required");
+        }
+
+        //Checks if the skill is already in the set
+        if (!skills.contains(skill.trim().toLowerCase())) {
+            throw new UnableToEditTeamException ("Skill of %s not found in %s"
+            .formatted(skill.trim().toLowerCase(), this.teamID));
+        }
+
+        //Checks if there is more than one skill available in the team after removal
+        if (skills.size() == 1) {
+            throw new UnableToEditTeamException ("Unable to remove the final skill");
+        }
+
+        skills.remove(skill.trim().toLowerCase());
     }
 
 }
