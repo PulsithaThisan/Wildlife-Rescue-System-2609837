@@ -277,15 +277,32 @@ public class RescueTeam {
     }
 
     //This method allows to set a rescue teams status as available
-    public synchronized void setAvailable () {
+    public synchronized void markAvailable () {
         //Checks if the current team is doing any assignments
         status = activeIncidentsIds.isEmpty() ? TeamStatus.AVAILABLE : TeamStatus.ASSIGNED;
     }
 
     //This method allows a set a rescue teams status as unavailable
-    public synchronized List<String> setUnavailable (){
+    public synchronized List<String> markUnavailable (){
         status = TeamStatus.UNAVAILABLE;
         return new ArrayList<>(activeIncidentsIds);
+    }
+
+    //This method allows to set a new maximum number of simultaneous incidents
+    public synchronized void setMaxSimulIncidents (int value) throws UnableToEditTeamException{
+        //Check if the value is valid
+        if (value < 1) {
+            throw new UnableToEditTeamException ("A valid value for maximum number of incidents is required");
+        }
+
+        //Check if the new value allows the current workload
+        if (value < activeIncidentsIds.size()) {
+            throw new UnableToEditTeamException (
+                "Unable to set maximum incidents value to %d since team (%s) is handling %d incidents"
+                    .formatted(value,this.teamID, activeIncidentsIds.size()));
+        }
+
+        maxNoSimulIncidents = value;
     }
 
 }
