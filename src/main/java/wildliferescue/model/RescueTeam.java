@@ -22,9 +22,9 @@ public class RescueTeam {
     private final Set<AnimalType> animalCategories;
     private final Set<String> skills;
     private final Set<Equipment> equipment;
+    private final List<String> activeIncidentsIds;
     private TeamStatus status;
     private int maxNoSimulIncidents;
-    private final List<String> activeIncidentsIds;
 
     //Construtor for the rescue team class
     public RescueTeam (String teamID, List<TeamMember> members, Set<AnimalType> animalCategories, Set<String> skills, 
@@ -75,8 +75,6 @@ public class RescueTeam {
     public TeamStatus getStatus () { return this.status; }
     public int getMaxNoSimulIncidents () { return this.maxNoSimulIncidents; }
     public List<String> getActiveIncidents () { return Collections.unmodifiableList(activeIncidentsIds); }
-    public void setStatus (TeamStatus status) { this.status = status; }
-    public void setMaxNoSimulIncidents (int maxNoSimulIncidents) { this.maxNoSimulIncidents = maxNoSimulIncidents; }
 
     //Checks if a team is able to undertake more incidentss
     public boolean hasCapacity () {
@@ -277,5 +275,17 @@ public class RescueTeam {
 
         return null;
     }
-    
+
+    //This method allows to set a rescue teams status as available
+    public synchronized void setAvailable () {
+        //Checks if the current team is doing any assignments
+        status = activeIncidentsIds.isEmpty() ? TeamStatus.AVAILABLE : TeamStatus.ASSIGNED;
+    }
+
+    //This method allows a set a rescue teams status as unavailable
+    public synchronized List<String> setUnavailable (){
+        status = TeamStatus.UNAVAILABLE;
+        return new ArrayList<>(activeIncidentsIds);
+    }
+
 }
