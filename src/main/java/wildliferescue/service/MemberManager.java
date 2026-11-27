@@ -8,6 +8,7 @@ import java.util.Map;
 
 import wildliferescue.exception.InvalidMemberInformationException;
 import wildliferescue.exception.MemberNotFoundException;
+import wildliferescue.exception.UnableToEditMemberException;
 import wildliferescue.exception.UnableToEditTeamException;
 import wildliferescue.model.RescueTeam;
 import wildliferescue.model.TeamMember;
@@ -29,16 +30,16 @@ public class MemberManager {
         ArrayList <String> errors = new ArrayList<>();
 
         //Check if the values are valid
-        if (name == null || name.isBlank()) {
+        if (name == null || name.isBlank() || !isAlpha(name)) {
             errors.add("Name is required");
         }
-        if (phone == null || phone.isBlank() || !phone.matches("^07[01245678]\\d{7}$")) {
+        if (phone == null || phone.isBlank() || !isPhoneValid(phone)) {
             errors.add("Phone number is required and with a valid format (Eg - 07XXXXXXXX)");
         }
-        if (email == null || email.isBlank() || !email.matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) {
+        if (email == null || email.isBlank() || !isEmailValid(email)) {
             errors.add("Email must be provided and requires a valid format (Eg - example@xxx.xx)");
         }
-        if (role == null || role.isBlank()) {
+        if (role == null || role.isBlank() || !isAlpha(role)) {
             errors.add("Role must be provided");
         }
 
@@ -95,5 +96,55 @@ public class MemberManager {
         members.remove(member.getStaffID());
         return member;
     } 
+
+    //This method will allow the user to edit the member details
+    public TeamMember editMember (String memberID, String value, int attribute) throws MemberNotFoundException, UnableToEditMemberException{
+        //Search for the team member 
+        TeamMember member = searchMember(memberID);
+
+        //Checks if the entered value is valid
+        if (value == null || value.isBlank()) {
+            throw new UnableToEditMemberException ("Update value is required"); 
+        }
+
+        //Check validity according to the selected attribute
+        boolean isValid = switch (attribute) {
+            case 1, 4 -> isAlpha(value);
+            case 2 -> isPhoneValid(value);
+            case 3 -> isEmailValid(value);
+            default -> false;
+        };
+
+        //Check if validity check is passed
+        if (!isValid) {
+            throw new UnableToEditMemberException ("The entered value is invalid please enter a valid value");
+        }
+
+        //Edit the current member with the new attribute value
+        value = value.trim();
+        switch (attribute) {
+            case 1 -> member.setName(value);
+            case 2 -> member.setPhone(value);
+            case 3 -> member.setEmail(value);
+            case 4 -> member.setRole(value);
+        }
+
+        return member;
+    }
+
+    //Helper method which is used to validate email format
+    private boolean isEmailValid (String email) {
+        return email.matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    //Helper method which is used to validate phone number format
+    private boolean isPhoneValid (String phone) {
+        return phone.matches("^07[01245678]\\d{7}$");
+    }
+
+    //Helper method which is used to validate text
+    private boolean isAlpha (String text) {
+        return text.matches("[a-zA-Z\\s]+");
+    }
 
 }
