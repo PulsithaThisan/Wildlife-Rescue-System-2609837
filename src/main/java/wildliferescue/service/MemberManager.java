@@ -1,11 +1,12 @@
 package wildliferescue.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
-//Importing the relavent packages and codes
 import java.util.Map;
 
+import wildliferescue.exception.InvalidMemberInformationException;
 import wildliferescue.model.TeamMember;
-import wildliferescue.service.IdGenerator;
 
 public class MemberManager {
 
@@ -19,7 +20,43 @@ public class MemberManager {
         this.id = new IdGenerator ("STAFF", 0);
     }
 
-    public TeamMember addMember (String name, String phone, String email, String role) {
+    //This method will allow users to add members into the system
+    public TeamMember addMember (String name, String phone, String email, String role) throws InvalidMemberInformationException{
+        ArrayList <String> errors = new ArrayList<>();
+
+        //Check if the values are valid
+        if (name == null || name.isBlank()) {
+            errors.add("Name is required");
+        }
+        if (phone == null || phone.isBlank() || !phone.matches("^07[01245678]\\\\d{7}$")) {
+            errors.add("Phone number is required and with a valid format (Eg - 07XXXXXXXX)");
+        }
+        if (email == null || email.isBlank() || !email.matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) {
+            errors.add("Email must be provided and requires a valid format (Eg - example@xxx.xx)");
+        }
+        if (role == null || role.isBlank()) {
+            errors.add("Role must be provided");
+        }
+
+        if (!errors.isEmpty()) {
+            throw new InvalidMemberInformationException (String.join("\n", errors));
+        }
+
+        //Get the next valid member id
+        String ID = id.nextId();
+
+        //Create the new member object and add it to the hash map
+        TeamMember member = new TeamMember(name, phone, email, ID, role);
+        members.put(ID, member);
+
+        return member;
+    }
+
+    //This method will return all the currently registerd member
+    public Map<String, TeamMember> getAllMembers () { return Collections.unmodifiableMap(members); }
+
+    //This method will allow the user to search a member
+    public TeamMember searchMember (String staffID) {
         
     }
 
