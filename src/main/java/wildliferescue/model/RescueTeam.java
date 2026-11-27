@@ -187,7 +187,7 @@ public class RescueTeam {
     }
 
     //This is a helper method in order to find a team member exsist using staff id
-    private TeamMember findMember (TeamMember find) {
+    public TeamMember findMember (TeamMember find) {
         for (TeamMember current : members) {
             if (current.getStaffID().equals(find.getStaffID())) {
                 return current;

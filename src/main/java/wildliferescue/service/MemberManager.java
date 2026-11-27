@@ -8,6 +8,7 @@ import java.util.Map;
 
 import wildliferescue.exception.InvalidMemberInformationException;
 import wildliferescue.exception.MemberNotFoundException;
+import wildliferescue.exception.UnableToEditTeamException;
 import wildliferescue.model.RescueTeam;
 import wildliferescue.model.TeamMember;
 
@@ -31,7 +32,7 @@ public class MemberManager {
         if (name == null || name.isBlank()) {
             errors.add("Name is required");
         }
-        if (phone == null || phone.isBlank() || !phone.matches("^07[01245678]\\\\d{7}$")) {
+        if (phone == null || phone.isBlank() || !phone.matches("^07[01245678]\\d{7}$")) {
             errors.add("Phone number is required and with a valid format (Eg - 07XXXXXXXX)");
         }
         if (email == null || email.isBlank() || !email.matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) {
@@ -78,23 +79,20 @@ public class MemberManager {
     }
 
     //This method will allow the user to remove a member from the member list
-    public synchronized TeamMember removeMember (String memberID, TeamManager teamManager) throws MemberNotFoundException {
+    public synchronized TeamMember removeMember (String memberID, TeamManager teamManager) throws MemberNotFoundException, UnableToEditTeamException {
         //Check if the member is registered
         TeamMember member = searchMember(memberID);
 
         //Check if the selected member is within a rescue team and if so remove the member
-        boolean removed = false;
-        Map<String, RescueTeam> teams = teamManager.getAllTeams ();
-        for (RescueTeam current : teams.values()) {
-            removed = current.getMembers().removeIf(currentMember -> currentMember.getStaffID().equals(member.getStaffID()));
-            if (removed) { break; }
+        for (RescueTeam current : teamManager.getAllTeams().values()) {
+            if (current.findMember(member) != null) {
+                current.removeMember(member);
+                break;
+            }
         }
 
-        //Remove the member from the registered list if not registered within a team
-        if (!removed) {
-            members.remove(member.getStaffID());
-        }
-
+        //Remove the member from the registered list 
+        members.remove(member.getStaffID());
         return member;
     } 
 
