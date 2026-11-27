@@ -8,6 +8,7 @@ import java.util.Map;
 
 import wildliferescue.exception.InvalidMemberInformationException;
 import wildliferescue.exception.MemberNotFoundException;
+import wildliferescue.model.RescueTeam;
 import wildliferescue.model.TeamMember;
 
 public class MemberManager {
@@ -75,5 +76,26 @@ public class MemberManager {
 
         return member;
     }
+
+    //This method will allow the user to remove a member from the member list
+    public synchronized TeamMember removeMember (String memberID, TeamManager teamManager) throws MemberNotFoundException {
+        //Check if the member is registered
+        TeamMember member = searchMember(memberID);
+
+        //Check if the selected member is within a rescue team and if so remove the member
+        boolean removed = false;
+        Map<String, RescueTeam> teams = teamManager.getAllTeams ();
+        for (RescueTeam current : teams.values()) {
+            removed = current.getMembers().removeIf(currentMember -> currentMember.getStaffID().equals(member.getStaffID()));
+            if (removed) { break; }
+        }
+
+        //Remove the member from the registered list if not registered within a team
+        if (!removed) {
+            members.remove(member.getStaffID());
+        }
+
+        return member;
+    } 
 
 }
