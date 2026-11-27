@@ -3,8 +3,8 @@ package wildliferescue.service;
 //Importing the relavent packages and codes into the system
 import java.util.ArrayList;
 
-import wildliferescue.exception.UnableToCalculatePriority;
-import wildliferescue.exception.UnableToCategorizePriority;
+import wildliferescue.exception.UnableToCalculatePriorityException;
+import wildliferescue.exception.UnableToCategorizePriorityException;
 import wildliferescue.model.enums.AnimalCondition;
 import wildliferescue.model.enums.PriorityLevel;
 import wildliferescue.model.enums.RiskLevel;
@@ -12,7 +12,7 @@ import wildliferescue.model.enums.RiskLevel;
 public class PriorityClassifier {
 
     //This method will calculate the priority score
-    public int priorityScore (AnimalCondition condition, boolean isImmediate, int noOfAnimals, RiskLevel risk) throws UnableToCalculatePriority{
+    public int priorityScore (AnimalCondition condition, boolean isImmediate, int noOfAnimals, RiskLevel risk) throws UnableToCalculatePriorityException{
 
         ArrayList <String> errors = new ArrayList <>();
         //Check if the values are valid
@@ -27,7 +27,7 @@ public class PriorityClassifier {
         }
 
         if (!errors.isEmpty()) {
-            throw new UnableToCalculatePriority (String.join("\n", errors));
+            throw new UnableToCalculatePriorityException (String.join("\n", errors));
         }
 
         //Calculate a score for animal conditon
@@ -68,17 +68,17 @@ public class PriorityClassifier {
     }
 
     //This method will categorize the priority score into its own category 
-    public PriorityLevel categorizeScore (int score) throws UnableToCategorizePriority {
+    public PriorityLevel categorizeScore (int score) throws UnableToCategorizePriorityException {
 
         PriorityLevel priority = switch (Integer.valueOf(score)) {
             case Integer n when n >= 80 && n <= 100 -> PriorityLevel.CRITICAL;
             case Integer n when n >= 60 && n <= 79 -> PriorityLevel.HIGH;
             case Integer n when n >= 35 && n <= 59 -> PriorityLevel.MEDIUM;
             case Integer n when n >= 0 && n <= 34 -> PriorityLevel.LOW;
-            default -> throw new UnableToCategorizePriority ("Priority score must be between 0 and 100");
+            default -> throw new UnableToCategorizePriorityException ("Priority score must be between 0 and 100");
         };
 
         return priority;
-    }
+    } 
 
 }
