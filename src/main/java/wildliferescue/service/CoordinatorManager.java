@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import wildliferescue.exception.CoordinatorNotFoundException;
-import wildliferescue.exception.InvlaidCoordinatorInformationException;
+import wildliferescue.exception.InvalidCoordinatorInformationException;
 import wildliferescue.exception.UnableToEditCoordinatorException;
 import wildliferescue.exception.UnableToRemoveCoordinatorException;
 import wildliferescue.model.RescueCoordinator;
@@ -24,7 +24,7 @@ public class CoordinatorManager {
     }
 
     //This method will allow users to add coordinator into the system
-    public RescueCoordinator addCoordinator (String name, String phone, String email) throws InvlaidCoordinatorInformationException {
+    public RescueCoordinator addCoordinator (String name, String phone, String email) throws InvalidCoordinatorInformationException {
         ArrayList <String> errors = new ArrayList<>();
 
         name = name.trim();
@@ -43,7 +43,7 @@ public class CoordinatorManager {
         }
 
         if (!errors.isEmpty()) {
-            throw new InvlaidCoordinatorInformationException (String.join("\n", errors));
+            throw new InvalidCoordinatorInformationException (String.join("\n", errors));
         }
 
         //Get the next valid coordinator id
@@ -113,7 +113,7 @@ public class CoordinatorManager {
     }
 
     //This method will allow the user to remove a coordinator from the coordinator list
-    public synchronized RescueCoordinator remoCoordinator (String coordinatorID, String currentCoordinatorID) throws CoordinatorNotFoundException, UnableToRemoveCoordinatorException {
+    public RescueCoordinator removeCoordinator (String coordinatorID, String currentCoordinatorID) throws CoordinatorNotFoundException, UnableToRemoveCoordinatorException {
         //Check if the coordinator is registered
         RescueCoordinator coordinator = searchRescueCoordinator(coordinatorID);
 

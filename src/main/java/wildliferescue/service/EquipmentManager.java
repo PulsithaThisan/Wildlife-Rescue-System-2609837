@@ -26,7 +26,7 @@ public class EquipmentManager {
     }
 
     //This method will allow the user to add an equipment
-    public Equipment addeEquipment (String name, String model, EquipmentType type) throws InvalidEquipmentInformationException{
+    public Equipment addEquipment (String name, String model, EquipmentType type) throws InvalidEquipmentInformationException{
         //This array list stores all the errors
         ArrayList<String> errors = new ArrayList<>();
 
