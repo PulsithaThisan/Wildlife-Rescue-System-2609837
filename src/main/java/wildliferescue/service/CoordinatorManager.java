@@ -7,6 +7,7 @@ import java.util.Map;
 
 import wildliferescue.exception.CoordinatorNotFoundException;
 import wildliferescue.exception.InvlaidCoordinatorInformationException;
+import wildliferescue.exception.UnableToEditCoordinatorException;
 import wildliferescue.model.RescueCoordinator;
 
 public class CoordinatorManager {
@@ -67,6 +68,40 @@ public class CoordinatorManager {
         RescueCoordinator coordinator = coordinators.get(searchCoordinatorID);
         if (coordinator == null) {
             throw new CoordinatorNotFoundException ("No coordinator was found with the staff ID - " + searchCoordinatorID);
+        }
+
+        return coordinator;
+    }
+
+    //This method will allow the user to edit the coordinator details
+    public RescueCoordinator editCoordinator (String coordinatorID, String value, int attribute) throws CoordinatorNotFoundException, UnableToEditCoordinatorException{
+        //Search for the team coordinator 
+        RescueCoordinator coordinator = sRescueCoordinator(coordinatorID);
+
+        //Checks if the entered value is valid
+        if (value == null || value.isBlank()) {
+            throw new UnableToEditCoordinatorException ("Update value is required"); 
+        }
+
+        //Check validity according to the selected attribute
+        boolean isValid = switch (attribute) {
+            case 1 -> isAlpha(value);
+            case 2 -> isPhoneValid(value);
+            case 3 -> isEmailValid(value);
+            default -> false;
+        };
+
+        //Check if validity check is passed
+        if (!isValid) {
+            throw new UnableToEditCoordinatorException ("The entered value is invalid please enter a valid value");
+        }
+
+        //Edit the current coordinator with the new attribute value
+        value = value.trim();
+        switch (attribute) {
+            case 1 -> coordinator.setName(value);
+            case 2 -> coordinator.setPhone(value);
+            case 3 -> coordinator.setEmail(value);
         }
 
         return coordinator;
