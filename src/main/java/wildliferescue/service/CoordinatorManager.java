@@ -55,7 +55,7 @@ public class CoordinatorManager {
     public Map<String, RescueCoordinator> getAllCoordinators () { return Collections.unmodifiableMap(coordinators); }
 
     //This method will search a coordinator from the registered coordinator list and throw a exception if the coordinator is not found
-    public RescueCoordinator sRescueCoordinator (String searchCoordinatorID) throws CoordinatorNotFoundException {
+    public RescueCoordinator searchRescueCoordinator (String searchCoordinatorID) throws CoordinatorNotFoundException {
         //Condition to avoid blank or null crashes
         if (searchCoordinatorID == null || searchCoordinatorID.isBlank()) {
             throw new CoordinatorNotFoundException ("Coordinator ID is required");
@@ -76,7 +76,7 @@ public class CoordinatorManager {
     //This method will allow the user to edit the coordinator details
     public RescueCoordinator editCoordinator (String coordinatorID, String value, int attribute) throws CoordinatorNotFoundException, UnableToEditCoordinatorException{
         //Search for the team coordinator 
-        RescueCoordinator coordinator = sRescueCoordinator(coordinatorID);
+        RescueCoordinator coordinator = searchRescueCoordinator(coordinatorID);
 
         //Checks if the entered value is valid
         if (value == null || value.isBlank()) {
@@ -106,6 +106,21 @@ public class CoordinatorManager {
 
         return coordinator;
     }
+
+    //This method will allow the user to remove a coordinator from the coordinator list
+    public synchronized RescueCoordinator remoCoordinator (String coordinatorID, String currentCoordinatorID) throws CoordinatorNotFoundException, UnableToEditCoordinatorException {
+        //Check if the coordinator is registered
+        RescueCoordinator coordinator = searchRescueCoordinator(coordinatorID);
+
+        //Checks if the current logged in coordinator is being removed
+        if (coordinator.getStaffID().equals(currentCoordinatorID)) {
+            throw new UnableToEditCoordinatorException ("The logged in coordinator can not be removed");
+        }
+
+        //Remove the coordinator from the registered list 
+        coordinators.remove(coordinator.getStaffID());
+        return coordinator;
+    } 
 
     //Helper method which is used to validate email format
     private boolean isEmailValid (String email) {
