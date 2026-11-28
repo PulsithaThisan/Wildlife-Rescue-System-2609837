@@ -29,9 +29,14 @@ public class MemberManager {
     public TeamMember addMember (String name, String phone, String email, String role) throws InvalidMemberInformationException {
         ArrayList <String> errors = new ArrayList<>();
 
+        name = name.trim();
+        phone = phone.trim();
+        email = email.trim();
+        role = role.trim();
+
         //Check if the values are valid
         if (name == null || name.isBlank() || !isAlpha(name)) {
-            errors.add("Name is required");
+            errors.add("Name is required and must contain only letters");
         }
         if (phone == null || phone.isBlank() || !isPhoneValid(phone)) {
             errors.add("Phone number is required and with a valid format (Eg - 07XXXXXXXX)");

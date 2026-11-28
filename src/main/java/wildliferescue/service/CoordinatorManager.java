@@ -8,6 +8,7 @@ import java.util.Map;
 import wildliferescue.exception.CoordinatorNotFoundException;
 import wildliferescue.exception.InvlaidCoordinatorInformationException;
 import wildliferescue.exception.UnableToEditCoordinatorException;
+import wildliferescue.exception.UnableToRemoveCoordinatorException;
 import wildliferescue.model.RescueCoordinator;
 
 public class CoordinatorManager {
@@ -26,9 +27,13 @@ public class CoordinatorManager {
     public RescueCoordinator addCoordinator (String name, String phone, String email) throws InvlaidCoordinatorInformationException {
         ArrayList <String> errors = new ArrayList<>();
 
+        name = name.trim();
+        phone = phone.trim();
+        email = email.trim();
+
         //Check if the values are valid
         if (name == null || name.isBlank() || !isAlpha(name)) {
-            errors.add("Name is required");
+            errors.add("Name is required and must contain only letters");
         }
         if (phone == null || phone.isBlank() || !isPhoneValid(phone)) {
             errors.add("Phone number is required and with a valid format (Eg - 07XXXXXXXX)");
@@ -108,13 +113,13 @@ public class CoordinatorManager {
     }
 
     //This method will allow the user to remove a coordinator from the coordinator list
-    public synchronized RescueCoordinator remoCoordinator (String coordinatorID, String currentCoordinatorID) throws CoordinatorNotFoundException, UnableToEditCoordinatorException {
+    public synchronized RescueCoordinator remoCoordinator (String coordinatorID, String currentCoordinatorID) throws CoordinatorNotFoundException, UnableToRemoveCoordinatorException {
         //Check if the coordinator is registered
         RescueCoordinator coordinator = searchRescueCoordinator(coordinatorID);
 
         //Checks if the current logged in coordinator is being removed
         if (coordinator.getStaffID().equals(currentCoordinatorID)) {
-            throw new UnableToEditCoordinatorException ("The logged in coordinator can not be removed");
+            throw new UnableToRemoveCoordinatorException ("The logged in coordinator can not be removed");
         }
 
         //Remove the coordinator from the registered list 
