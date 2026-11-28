@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
+import wildliferescue.exception.EquipmentNotFoundException;
 import wildliferescue.exception.InvalidEquipmentInformationException;
 import wildliferescue.model.Equipment;
 import wildliferescue.model.enums.EquipmentType;
@@ -56,8 +57,22 @@ public class EquipmentManager {
     public Map<String, Equipment> getAllEquipment () { return Collections.unmodifiableMap(equipments); }
 
     //This method will allow a user to search for an equipment
-    public Equipment searchEquipment (String searchID) {
-        
+    public Equipment searchEquipment (String searchEquipmentId) throws EquipmentNotFoundException{
+        //Check if the search ID is provided
+        if (searchEquipmentId == null || searchEquipmentId.isBlank()) {
+            throw new EquipmentNotFoundException ("Equipment ID is required");
+        }
+
+        //Clean the ID before searching the map
+        searchEquipmentId = searchEquipmentId.trim().toUpperCase();
+
+        //This will obtain the equipmetn and create an exception if the equipment is invalid
+        Equipment equipment = equipments.get(searchEquipmentId);
+        if (equipment == null) {
+            throw new EquipmentNotFoundException ("Equipment with the ID (%s) was not found".formatted(searchEquipmentId));
+        }
+
+        return equipment;
     }
 
     
