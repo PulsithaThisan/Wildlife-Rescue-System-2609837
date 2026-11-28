@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 
 import wildliferescue.exception.InvalidTeamInformationException;
@@ -266,9 +265,7 @@ public class RescueTeam {
     //This is a helper method in order to check if the same equipment exsist
     public Equipment findEquipment (Equipment find) {
         for (Equipment current : equipment) {
-            if (Objects.equals(current.getModel(), find.getModel()) && 
-                current.getName().equalsIgnoreCase(find.getName()) &&
-                current.getType() == find.getType()) {
+            if (current.getEquipmentId().equals(find.getEquipmentId())) {
                     return current;
                 }
         }

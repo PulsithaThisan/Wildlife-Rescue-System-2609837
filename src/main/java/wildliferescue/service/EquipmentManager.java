@@ -95,6 +95,4 @@ public class EquipmentManager {
         return equipment;
     }
 
-    
-
 }
