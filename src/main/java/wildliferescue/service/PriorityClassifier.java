@@ -42,6 +42,7 @@ public class PriorityClassifier {
         int dangerScore = isImmediate ? 35 : 0;
 
         //Calculate score for number of animals
+        @SuppressWarnings("UnnecessaryBoxing")
         int numberScore = switch (Integer.valueOf(noOfAnimals)) {
             case Integer n when n >= 7 -> 15;
             case Integer n when n >= 4 && n <= 6 -> 11;
@@ -70,6 +71,7 @@ public class PriorityClassifier {
     //This method will categorize the priority score into its own category 
     public PriorityLevel categorizeScore (int score) throws UnableToCategorizePriorityException {
 
+        @SuppressWarnings("UnnecessaryBoxing")
         PriorityLevel priority = switch (Integer.valueOf(score)) {
             case Integer n when n >= 80 && n <= 100 -> PriorityLevel.CRITICAL;
             case Integer n when n >= 60 && n <= 79 -> PriorityLevel.HIGH;
