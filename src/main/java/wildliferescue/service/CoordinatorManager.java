@@ -1,9 +1,11 @@
 package wildliferescue.service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
+import wildliferescue.exception.CoordinatorNotFoundException;
 import wildliferescue.exception.InvlaidCoordinatorInformationException;
 import wildliferescue.model.RescueCoordinator;
 
@@ -13,13 +15,13 @@ public class CoordinatorManager {
     private final Map<String, RescueCoordinator> coordinators;
     private final IdGenerator id;
 
-    //This will act as a constructor for member manager if no records are added previously
+    //This will act as a constructor for coordinator manager if no records are added previously
     public CoordinatorManager () {
         coordinators = new HashMap<>();
         this.id = new IdGenerator ("STAFF-C", 0);
     }
 
-    //This method will allow users to add members into the system
+    //This method will allow users to add coordinator into the system
     public RescueCoordinator addCoordinator (String name, String phone, String email) throws InvlaidCoordinatorInformationException {
         ArrayList <String> errors = new ArrayList<>();
 
@@ -38,12 +40,34 @@ public class CoordinatorManager {
             throw new InvlaidCoordinatorInformationException (String.join("\n", errors));
         }
 
-        //Get the next valid member id
+        //Get the next valid coordinator id
         String ID = id.nextId();
 
-        //Create the new member object and add it to the hash map
+        //Create the new coordinator object and add it to the hash map
         RescueCoordinator coordinator = new RescueCoordinator(name, phone, email, ID);
         coordinators.put(ID, coordinator);
+
+        return coordinator;
+    }
+
+    //This method will return all the currently registerd coordinators
+    public Map<String, RescueCoordinator> getAllCoordinators () { return Collections.unmodifiableMap(coordinators); }
+
+    //This method will search a coordinator from the registered coordinator list and throw a exception if the coordinator is not found
+    public RescueCoordinator sRescueCoordinator (String searchCoordinatorID) throws CoordinatorNotFoundException {
+        //Condition to avoid blank or null crashes
+        if (searchCoordinatorID == null || searchCoordinatorID.isBlank()) {
+            throw new CoordinatorNotFoundException ("Coordinator ID is required");
+        }
+
+        //Clean the coordinator ID before passing the value
+        searchCoordinatorID = searchCoordinatorID.trim().toUpperCase();
+
+        //This will obtain the rescue coordinator and create an exception if the coordinator is invalid
+        RescueCoordinator coordinator = coordinators.get(searchCoordinatorID);
+        if (coordinator == null) {
+            throw new CoordinatorNotFoundException ("No coordinator was found with the staff ID - " + searchCoordinatorID);
+        }
 
         return coordinator;
     }
