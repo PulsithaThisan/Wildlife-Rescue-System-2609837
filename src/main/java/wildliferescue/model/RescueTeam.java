@@ -264,7 +264,7 @@ public class RescueTeam {
     }
 
     //This is a helper method in order to check if the same equipment exsist
-    private Equipment findEquipment (Equipment find) {
+    public Equipment findEquipment (Equipment find) {
         for (Equipment current : equipment) {
             if (Objects.equals(current.getModel(), find.getModel()) && 
                 current.getName().equalsIgnoreCase(find.getName()) &&

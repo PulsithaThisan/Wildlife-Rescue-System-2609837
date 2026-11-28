@@ -8,7 +8,9 @@ import java.util.Map;
 
 import wildliferescue.exception.EquipmentNotFoundException;
 import wildliferescue.exception.InvalidEquipmentInformationException;
+import wildliferescue.exception.UnableToEditTeamException;
 import wildliferescue.model.Equipment;
+import wildliferescue.model.RescueTeam;
 import wildliferescue.model.enums.EquipmentType;
 
 public class EquipmentManager {
@@ -45,8 +47,8 @@ public class EquipmentManager {
         }   
 
         //Create the object and obtain the next ID value
-        Equipment equipment = new Equipment(name, model, type);
         String ID = id.nextId();
+        Equipment equipment = new Equipment(ID, name, model, type);
 
         //Add the equipment to the map and return the newly added equipment
         equipments.put(ID, equipment);
@@ -72,6 +74,24 @@ public class EquipmentManager {
             throw new EquipmentNotFoundException ("Equipment with the ID (%s) was not found".formatted(searchEquipmentId));
         }
 
+        return equipment;
+    }
+
+    //This method will allow the user to remove an equipment from the equipment list
+    public synchronized Equipment removeEquipment (String equipmentID, TeamManager teamManager) throws UnableToEditTeamException, EquipmentNotFoundException{
+        //Search for a valid equipment id
+        Equipment equipment = searchEquipment(equipmentID);
+
+        //Check if the selected equipment is within a team if so remove it from the team
+        for (RescueTeam current : teamManager.getAllTeams().values()) {
+            if (current.findEquipment(equipment) != null) {
+                current.removeEquipment(equipment);
+                break;
+            }
+        }
+
+        //Remove the equipment from the registered list 
+        equipments.remove(equipment.getEquipmentId());
         return equipment;
     }
 
