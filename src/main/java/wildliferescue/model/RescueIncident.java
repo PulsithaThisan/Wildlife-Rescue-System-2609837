@@ -7,6 +7,7 @@ import java.util.Set;
 
 import wildliferescue.exception.MissingLocationException;
 import wildliferescue.model.enums.AnimalCondition;
+import wildliferescue.model.enums.AnimalType;
 import wildliferescue.model.enums.EquipmentType;
 import wildliferescue.model.enums.IncidentStatus;
 import wildliferescue.model.enums.PriorityLevel;
@@ -16,7 +17,7 @@ public class RescueIncident {
     
     //Defining the class variables and initializing them
     private final String incidentID;
-    private final Animal animal;
+    private final AnimalType animal;
     private final AnimalCondition condition;
     private final String location;
     private final RiskLevel risk;
@@ -29,7 +30,7 @@ public class RescueIncident {
     private int priorityScore;
 
     //Construtor for the rescue incident class
-    public RescueIncident(String incidentID, Animal animal, AnimalCondition condition, String location, RiskLevel risk,
+    public RescueIncident(String incidentID, AnimalType animal, AnimalCondition condition, String location, RiskLevel risk,
             int noOfAnimals, boolean isImmediateDanger, Set<EquipmentType> requirements, Reporter reporter) throws MissingLocationException{
 
         //Added a conditon to precheck if location is valid
@@ -54,7 +55,7 @@ public class RescueIncident {
     public int getPriorityScore() { return this.priorityScore; }
     public PriorityLevel getPriorityLevel() { return this.priorityLevel; }
     public String getIncidentID() { return this.incidentID; }
-    public Animal getAnimal() { return this.animal; }
+    public AnimalType getAnimal() { return this.animal; }
     public AnimalCondition getCondition() { return this.condition; }
     public String getLocation() { return this.location; }
     public RiskLevel getRisk() { return this.risk; }
