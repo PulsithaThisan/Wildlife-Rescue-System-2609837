@@ -131,5 +131,5 @@ public class IncidentManager {
         sorted.sort(Comparator.comparingInt(RescueIncident::getPriorityScore).reversed()
                 .thenComparing(RescueIncident::getIncidentID));
         return sorted;
-}
+    }
 }
