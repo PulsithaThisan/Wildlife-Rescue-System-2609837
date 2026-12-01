@@ -2,10 +2,12 @@ package wildliferescue.service;
 
 //Importing relavent codes and libraries
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+import wildliferescue.exception.IncidentNotFoundException;
 import wildliferescue.exception.InvalidIncidentInformationException;
 import wildliferescue.exception.MissingLocationException;
 import wildliferescue.exception.UnableToCalculatePriorityException;
@@ -31,6 +33,7 @@ public class IncidentManager {
         this.classifier = new PriorityClassifier();
     }
 
+    //This method will allow the users to report an incident
     public RescueIncident reportIncident (AnimalType animal, AnimalCondition condition, String location, RiskLevel risk,
             int noOfAnimals, boolean isImmediateDanger, Set<EquipmentType> requirements, 
             Reporter reporter) throws MissingLocationException,InvalidIncidentInformationException, 
@@ -79,5 +82,28 @@ public class IncidentManager {
             incidents.put(ID, incident);
             return incident;
     }
+
+    //This method will allow the user to get all the incidents
+    public Map<String, RescueIncident> getAllIncidents () { return Collections.unmodifiableMap(incidents); }
+
+    //This method will allow the user to search a icnident from the incident list
+    public RescueIncident searchIncident (String searchIncidentID) throws IncidentNotFoundException, InvalidIncidentInformationException {
+        //Check if the search incident is valid
+        if (searchIncidentID == null || searchIncidentID.isBlank()) {
+            throw new InvalidIncidentInformationException ("Incident ID must be provided");
+        }
+
+        //Clean the ID before searching the map
+        searchIncidentID = searchIncidentID.trim().toUpperCase();
+        
+        //Get the rescue incident from the incident map
+        RescueIncident incident = incidents.get(searchIncidentID);
+        if (incident == null) {
+            throw new IncidentNotFoundException ("Incident with an ID of %s was not found".formatted(searchIncidentID));
+        }
+
+        return incident;
+    }
+
 
 }
