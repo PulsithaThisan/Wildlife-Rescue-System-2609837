@@ -5,7 +5,6 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-import wildliferescue.exception.MissingLocationException;
 import wildliferescue.model.enums.AnimalCondition;
 import wildliferescue.model.enums.AnimalType;
 import wildliferescue.model.enums.EquipmentType;
@@ -32,12 +31,7 @@ public class RescueIncident {
 
     //Construtor for the rescue incident class
     public RescueIncident(String incidentID, AnimalType animal, AnimalCondition condition, String location, RiskLevel risk,
-            int noOfAnimals, boolean isImmediateDanger, Set<EquipmentType> requirements, Reporter reporter) throws MissingLocationException{
-
-        //Added a conditon to precheck if location is valid
-        if (location == null || location.isBlank()) {
-            throw new MissingLocationException ("Location is required");
-        }
+            int noOfAnimals, boolean isImmediateDanger, Set<EquipmentType> requirements, Reporter reporter) {
 
         this.incidentID = incidentID;
         this.animal = animal;
