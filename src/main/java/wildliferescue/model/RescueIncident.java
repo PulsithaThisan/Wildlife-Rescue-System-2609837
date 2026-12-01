@@ -67,8 +67,10 @@ public class RescueIncident {
     public Reporter getReporter() { return this.reporter; }
     public RescueTeam getRescueTeam () { return this.assignedTeamID; }
     public void setStatus(IncidentStatus status) { this.status = status; }
-    public void setPriorityLevel(PriorityLevel priorityLevel) { this.priorityLevel = priorityLevel; }
-    public void setPriorityScore(int priorityScore) { this.priorityScore = priorityScore; }
     public void setTeamAssigned (RescueTeam rescueTeam) { this.assignedTeamID = rescueTeam; }
+    public void setPriority(PriorityLevel priorityLevel, int priorityScore) { 
+        this.priorityLevel = priorityLevel; 
+        this.priorityScore = priorityScore;
+    }
 
 }
