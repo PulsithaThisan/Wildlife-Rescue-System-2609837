@@ -17,6 +17,7 @@ import wildliferescue.model.RescueIncident;
 import wildliferescue.model.enums.AnimalCondition;
 import wildliferescue.model.enums.AnimalType;
 import wildliferescue.model.enums.EquipmentType;
+import wildliferescue.model.enums.IncidentStatus;
 import wildliferescue.model.enums.PriorityLevel;
 import wildliferescue.model.enums.RiskLevel;
 
@@ -103,6 +104,59 @@ public class IncidentManager {
         }
 
         return incident;
+    }
+
+    //This method will allow the user to get all pending incidents
+    public synchronized ArrayList<RescueIncident> getAllPendingIncidents () {
+        //Create an empty arraylist to store pending incidents
+        ArrayList<RescueIncident> pendingIncidents = new ArrayList<>();
+
+        //Loop through the existing incident list to obtain current incidents
+        for (RescueIncident current : incidents.values()) {
+            if (current.getStatus() == IncidentStatus.PENDING_ASSIGNMENT) {
+                pendingIncidents.add(current);
+            }
+        }
+
+        //Sort the incidets according to priority
+        pendingIncidents = sortIncidents(pendingIncidents);
+        return pendingIncidents;
+    }
+
+    //This method will allow the user to sort incidents according to thier priority
+    private ArrayList<RescueIncident> sortIncidents (ArrayList<RescueIncident> incidents) {
+        //Check if incidents were obtained
+        if (incidents == null || incidents.isEmpty()) {
+            return null;
+        }
+
+        //Initialize 3 list to store each priority level incidents
+        ArrayList<RescueIncident> criticalIncidents = new ArrayList<>();
+        ArrayList<RescueIncident> highIncidents = new ArrayList<>();
+        ArrayList<RescueIncident> mediumIncidents = new ArrayList<>();
+        ArrayList<RescueIncident> lowIncidents = new ArrayList<>();
+
+        //This for loop wil loop through the list and add them to each list according to thier priority level
+        for (RescueIncident current : incidents) {
+            switch (current.getPriorityLevel()) {
+                case PriorityLevel.CRITICAL :
+                    criticalIncidents.add(current);
+                case PriorityLevel.HIGH :
+                    highIncidents.add(current);
+                case PriorityLevel.MEDIUM :
+                    mediumIncidents.add(current);
+                case PriorityLevel.LOW :
+                    lowIncidents.add(current);
+            }
+        }
+
+        //Combined the list into a single list
+        ArrayList<RescueIncident> sortedIncidents = new ArrayList<>(criticalIncidents);
+        sortedIncidents.addAll(highIncidents);
+        sortedIncidents.addAll(mediumIncidents);
+        sortedIncidents.addAll(lowIncidents);
+
+        return sortedIncidents;
     }
 
 
