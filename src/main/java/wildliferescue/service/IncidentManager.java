@@ -3,9 +3,10 @@ package wildliferescue.service;
 //Importing relavent codes and libraries
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import wildliferescue.exception.IncidentNotFoundException;
 import wildliferescue.exception.InvalidIncidentInformationException;
@@ -29,7 +30,7 @@ public class IncidentManager {
     
     //Use this constructor if there are no previosuly stored incidents
     public IncidentManager () {
-        incidents = new HashMap <>();
+        incidents = new ConcurrentHashMap<>();
         this.id = new IdGenerator("I",0);
         this.classifier = new PriorityClassifier();
     }
@@ -55,14 +56,15 @@ public class IncidentManager {
             if (risk == null) {
                 errors.add("Risk level must be provided");
             }
-            if (noOfAnimals == 0) {
+            if (noOfAnimals < 1) {
                 errors.add("Number of animals caught in the incident must be at least one");
-            }
-            if (requirements == null || requirements.isEmpty()) {
-                errors.add("At least one reuqired skills must be provided");
             }
             if (reporter == null) {
                 errors.add("Reporter details must be provided");
+            }
+            //Added a conditon to precheck if location is valid
+            if (location == null || location.isBlank()) {
+                throw new MissingLocationException ("Location is required");
             }
 
             //Check if any errors were detected
@@ -72,7 +74,7 @@ public class IncidentManager {
 
             //Generate the next ID for the incident
             String ID = id.nextId();
-            RescueIncident incident = new RescueIncident(ID, animal, condition, location, risk, noOfAnimals, isImmediateDanger, requirements, reporter);
+            RescueIncident incident = new RescueIncident(ID, animal, condition, location.trim(), risk, noOfAnimals, isImmediateDanger, requirements, reporter);
 
             //Set the priority level and score for the newly reported incident
             int priorityScore = classifier.priorityScore(condition, isImmediateDanger, noOfAnimals, risk);
@@ -107,7 +109,7 @@ public class IncidentManager {
     }
 
     //This method will allow the user to get all pending incidents
-    public synchronized ArrayList<RescueIncident> getAllPendingIncidents () {
+    public ArrayList<RescueIncident> getAllPendingIncidents () {
         //Create an empty arraylist to store pending incidents
         ArrayList<RescueIncident> pendingIncidents = new ArrayList<>();
 
@@ -123,41 +125,11 @@ public class IncidentManager {
         return pendingIncidents;
     }
 
-    //This method will allow the user to sort incidents according to thier priority
-    private ArrayList<RescueIncident> sortIncidents (ArrayList<RescueIncident> incidents) {
-        //Check if incidents were obtained
-        if (incidents == null || incidents.isEmpty()) {
-            return null;
-        }
-
-        //Initialize 3 list to store each priority level incidents
-        ArrayList<RescueIncident> criticalIncidents = new ArrayList<>();
-        ArrayList<RescueIncident> highIncidents = new ArrayList<>();
-        ArrayList<RescueIncident> mediumIncidents = new ArrayList<>();
-        ArrayList<RescueIncident> lowIncidents = new ArrayList<>();
-
-        //This for loop wil loop through the list and add them to each list according to thier priority level
-        for (RescueIncident current : incidents) {
-            switch (current.getPriorityLevel()) {
-                case PriorityLevel.CRITICAL :
-                    criticalIncidents.add(current);
-                case PriorityLevel.HIGH :
-                    highIncidents.add(current);
-                case PriorityLevel.MEDIUM :
-                    mediumIncidents.add(current);
-                case PriorityLevel.LOW :
-                    lowIncidents.add(current);
-            }
-        }
-
-        //Combined the list into a single list
-        ArrayList<RescueIncident> sortedIncidents = new ArrayList<>(criticalIncidents);
-        sortedIncidents.addAll(highIncidents);
-        sortedIncidents.addAll(mediumIncidents);
-        sortedIncidents.addAll(lowIncidents);
-
-        return sortedIncidents;
-    }
-
-
+    //This method will allow the user to sort the incidents according to piroirty score and id
+    private ArrayList<RescueIncident> sortIncidents(ArrayList<RescueIncident> list) {
+        ArrayList<RescueIncident> sorted = new ArrayList<>(list);
+        sorted.sort(Comparator.comparingInt(RescueIncident::getPriorityScore).reversed()
+                .thenComparing(RescueIncident::getIncidentID));
+        return sorted;
+}
 }
