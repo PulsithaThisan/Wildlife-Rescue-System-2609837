@@ -28,6 +28,7 @@ public class RescueIncident {
     private IncidentStatus status;
     private PriorityLevel priorityLevel;
     private int priorityScore;
+    private RescueTeam assignedTeamID;
 
     //Construtor for the rescue incident class
     public RescueIncident(String incidentID, AnimalType animal, AnimalCondition condition, String location, RiskLevel risk,
@@ -48,6 +49,7 @@ public class RescueIncident {
         this.requirements = new HashSet<> (requirements);
         this.reporter = reporter;
         this.status = IncidentStatus.PENDING_ASSIGNMENT;    
+        this.assignedTeamID = null;
     }
 
     //Getters and setters
@@ -63,8 +65,10 @@ public class RescueIncident {
     public boolean getImmediateDanger() { return this.isImmediateDanger; }
     public Set<EquipmentType> getRequiredEquipment() { return Collections.unmodifiableSet(requirements); }
     public Reporter getReporter() { return this.reporter; }
+    public RescueTeam getRescueTeam () { return this.assignedTeamID; }
     public void setStatus(IncidentStatus status) { this.status = status; }
     public void setPriorityLevel(PriorityLevel priorityLevel) { this.priorityLevel = priorityLevel; }
     public void setPriorityScore(int priorityScore) { this.priorityScore = priorityScore; }
+    public void setTeamAssigned (RescueTeam rescueTeam) { this.assignedTeamID = rescueTeam; }
 
 }
