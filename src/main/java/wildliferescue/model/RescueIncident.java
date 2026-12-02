@@ -62,6 +62,7 @@ public final class RescueIncident {
     public Set<EquipmentType> getRequiredEquipment() { return Collections.unmodifiableSet(requirements); }
     public Reporter getReporter() { return this.reporter; }
     public RescueTeam getRescueTeam () { return this.assignedTeamID; }
+    public Set<String> getRequiredSkills () { return Collections.unmodifiableSet(requiredSkills); }
     public void setStatus(IncidentStatus status) { this.status = status; }
     public void setTeamAssigned (RescueTeam rescueTeam) { this.assignedTeamID = rescueTeam; }
     public void setPriority(PriorityLevel priorityLevel, int priorityScore) { 
