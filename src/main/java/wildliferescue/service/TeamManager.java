@@ -4,6 +4,7 @@ package wildliferescue.service;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -15,6 +16,7 @@ import wildliferescue.model.Equipment;
 import wildliferescue.model.RescueTeam;
 import wildliferescue.model.TeamMember;
 import wildliferescue.model.enums.AnimalType;
+import wildliferescue.model.enums.EquipmentType;
 
 public class TeamManager {
     
@@ -41,8 +43,19 @@ public class TeamManager {
         if (animalCategories == null || animalCategories.isEmpty()){
             errors.add("At least one animal category is required");
         }
+        Set<String> cleanSkills = new HashSet<>();
         if (skills == null || skills.isEmpty()){
             errors.add("At least one rescue skill is required");
+        } else {
+            for (String s : skills) {
+                String clean = (s == null) ? "" : s.trim().toLowerCase();
+                if (EquipmentType.isValidSkill(clean)) {
+                    cleanSkills.add(clean);
+                } else {
+                    errors.add("Unknown skill '%s'. Valid skills: %s"
+                        .formatted(clean, EquipmentType.getAllSkills()));
+                }
+            }
         }
         if (maxNoSimulIncidents < 1) {
             errors.add("Max number of simultaneous incidents must be at least 1");
@@ -58,7 +71,7 @@ public class TeamManager {
         String ID = id.nextId();
 
         //Create a new team object and save the value within the Map
-        RescueTeam registerdTeam = new RescueTeam(ID, members, animalCategories, skills, equipment, maxNoSimulIncidents);
+        RescueTeam registerdTeam = new RescueTeam(ID, members, animalCategories, cleanSkills, equipment, maxNoSimulIncidents);
         teams.put(ID, registerdTeam);
 
         //Return the registered team
