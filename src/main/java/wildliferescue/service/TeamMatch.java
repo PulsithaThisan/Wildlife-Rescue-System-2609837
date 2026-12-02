@@ -36,22 +36,17 @@ public class TeamMatch {
         }
 
         //Taking the attributes of the incident that are considered when matching teams
-        AnimalType animal_category = incident.getAnimal();
-        Set<EquipmentType> required_equipment = incident.getRequiredEquipment();
-        Set<String> required_skills = incident.getRequiredSkills();
+        AnimalType animalCategory = incident.getAnimal();
+        Set<EquipmentType> requiredEquipment = incident.getRequiredEquipment();
+        Set<String> requiredSkills = incident.getRequiredSkills();
 
         //This line will take all the teams that are able to take more incidents
         List<RescueTeam> availableTeams = teamManager.getAvailableTeams();
 
-        //Check if there are available teams that are able to take new assignments
-        if (availableTeams.isEmpty()) {
-            throw new TeamMatchException ("There are no teams available to take new assignments");
-        }
-
         //Filter out incompatible teams and all compatible teams into a new arraylist
         List<RescueTeam> suitable = new ArrayList<>();
         for (RescueTeam team : availableTeams) {
-            if (team.canHandle(animal_category) && team.hasSkills(required_skills) && team.hasEquipment(required_equipment)) {
+            if (team.canHandle(animalCategory) && team.hasSkills(requiredSkills) && team.hasEquipment(requiredEquipment)) {
                 suitable.add(team);
             }
         }
