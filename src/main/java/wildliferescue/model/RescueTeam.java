@@ -2,7 +2,6 @@ package wildliferescue.model;
 
 //Importing all relavent libraries
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -68,16 +67,18 @@ public class RescueTeam {
 
     //Getters and setters
     public String getTeamID () { return this.teamID; }
-    public List<TeamMember> getMembers () { return Collections.unmodifiableList(members); }
-    public Set<AnimalType> getAnimalCategories () { return Collections.unmodifiableSet(animalCategories); }
-    public Set<String> getSkills () { return Collections.unmodifiableSet(skills); }
-    public Set<Equipment> getEquipment () { return Collections.unmodifiableSet(equipment); }
-    public TeamStatus getStatus () { return this.status; }
-    public int getMaxNoSimulIncidents () { return this.maxNoSimulIncidents; }
-    public List<String> getActiveIncidents () { return Collections.unmodifiableList(activeIncidentsIds); }
+    public synchronized List<TeamMember> getMembers () { return new ArrayList<>(members); }
+    public synchronized Set<AnimalType> getAnimalCategories () { return new HashSet<>(animalCategories); }
+    public synchronized Set<String> getSkills () { return new HashSet<>(skills); }
+    public synchronized Set<Equipment> getEquipment () { return new HashSet<>(equipment); }
+    public synchronized TeamStatus getStatus () { return this.status; }
+    public synchronized int getMaxNoSimulIncidents () { return this.maxNoSimulIncidents; }
+    public synchronized List<String> getActiveIncidents () { return new ArrayList<>(activeIncidentsIds); }
+    public synchronized int getActiveIncidentCount () { return  activeIncidentsIds.size(); }
+    public synchronized int getSpareCapacity() { return maxNoSimulIncidents - activeIncidentsIds.size(); }
 
     //Checks if a team is able to undertake more incidentss
-    public boolean hasCapacity () {
+    public synchronized boolean hasCapacity () {
         return (status != TeamStatus.UNAVAILABLE && (maxNoSimulIncidents > activeIncidentsIds.size()));
     }
 
@@ -189,11 +190,11 @@ public class RescueTeam {
             throw new UnableToEditTeamException ("Unable to remove the final team member");
         }
 
-        members.remove(member);
+        members.remove(find);
     }
 
     //This is a helper method in order to find a team member exsist using staff id
-    public TeamMember findMember (TeamMember find) {
+    public synchronized TeamMember findMember (TeamMember find) {
         for (TeamMember current : members) {
             if (current.getStaffID().equals(find.getStaffID())) {
                 return current;
@@ -270,7 +271,7 @@ public class RescueTeam {
     }
 
     //This is a helper method in order to check if the same equipment exsist
-    public Equipment findEquipment (Equipment find) {
+    public synchronized Equipment findEquipment (Equipment find) {
         for (Equipment current : equipment) {
             if (current.getEquipmentId().equals(find.getEquipmentId())) {
                     return current;
