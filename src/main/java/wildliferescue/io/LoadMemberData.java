@@ -2,7 +2,6 @@ package wildliferescue.io;
 
 //Import relavent classes and codes
 import java.io.BufferedReader;
-import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -16,7 +15,7 @@ import wildliferescue.service.MemberManager;
 public class LoadMemberData {
 
     //This method will allow to load the 4 CSV files when starting the system
-    public MemberManager loadMemberCSV () throws IOException, FileNotFoundException, MemberLoadingException{
+    public MemberManager loadMemberCSV () throws IOException, MemberLoadingException{
 
         //Initialize the path, buffered reader and data list
         String path = "urban_wildlife_rescue_system/data/members.csv";
@@ -28,23 +27,26 @@ public class LoadMemberData {
         while ((line = br.readLine()) != null) {
             data.add(line);
         }
+        br.close();
 
         //Create a empty member manager if there are no records
         if (data.isEmpty()) {
             MemberManager memberManager = new MemberManager();
-            br.close();
             return memberManager;
         }
 
         //If there are records read the data and create a member manager with the exisiting members
-        Map<String, TeamMember> members = new HashMap();
+        Map<String, TeamMember> members = new HashMap<>();
         for (String currentLine : data) {
             String [] fields = currentLine.split(",");
+
+            //Skip the header row
+            if (currentLine.equals(data.get(0))) { continue; }
 
             //Create an exception if it is an empty record
             if (fields.length != 5 || fields[0].isBlank() || fields[1].isBlank() || fields[2].isBlank()
                 || fields[3].isBlank() || fields[4].isBlank()) {
-                throw new MemberLoadingException ("Member CSV file contains  an empty record(s)");
+                throw new MemberLoadingException ("Member CSV file contains an empty record(s)");
             }
 
             //Seperate each attribute
@@ -54,14 +56,19 @@ public class LoadMemberData {
             String ID = fields[3].trim();
             String role = fields[4].trim();
 
-            //Check each fields are valid and if it is create a member object
-            if (isAlpha(name) && isPhoneValid(phone) && isEmailValid(email) && ID.matches("SM-\\d{4}") && isAlpha(role)) {
-                if (members.containsKey(ID)) {
-                    throw new MemberLoadingException ("Member (%s) is a duplicate ID".formatted(ID));
-                }
-                TeamMember member = new TeamMember(name, phone, email, ID, role);
-                members.put(ID, member);
+            //Check each fields are invalid
+            if ((((!isAlpha(name) || !isPhoneValid(phone)) || !isEmailValid(email)) || !ID.matches("SM-\\d{4}")) || !isAlpha(role)) {
+                throw new MemberLoadingException ("The row (%s) contains invalid values".formatted(data.indexOf(currentLine) + 1));
+            } 
+
+            //Check if it is a duplicate ID
+            if (members.containsKey(ID)) {
+                throw new MemberLoadingException ("Member (%s) is a duplicate ID".formatted(ID));
             }
+
+            //If the values are valid create the member object
+            TeamMember member = new TeamMember(name, phone, email, ID, role);
+            members.put(ID, member);
         }
 
         //Finding the highest ID within the map
@@ -75,7 +82,6 @@ public class LoadMemberData {
 
         //Create the new member manager for the system and return it
         MemberManager memberManager = new MemberManager(members,maxIDVal);
-        br.close();
         return memberManager;
     }
 
