@@ -4,7 +4,6 @@ package wildliferescue.io;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -14,75 +13,63 @@ import wildliferescue.service.MemberManager;
 
 public class LoadMemberData {
 
-    //This method will allow to load the 4 CSV files when starting the system
-    public MemberManager loadMemberCSV () throws IOException, MemberLoadingException{
-
-        //Initialize the path, buffered reader and data list
+    //This method will allow to load the member CSV file when starting the systems
+    public MemberManager loadMemberCSV() throws IOException, MemberLoadingException {
+        //Initialize the path, buffered reader and max id
         String path = "urban_wildlife_rescue_system/data/members.csv";
-        BufferedReader br = new BufferedReader(new FileReader (path));
-        ArrayList<String> data = new ArrayList<>();
-
-        //Read line by line of the CSV file
-        String line;
-        while ((line = br.readLine()) != null) {
-            data.add(line);
-        }
-        br.close();
-
-        //Create a empty member manager if there are no records
-        if (data.isEmpty()) {
-            MemberManager memberManager = new MemberManager();
-            return memberManager;
-        }
+        Map<String, TeamMember> members = new HashMap<>();
+        int maxIdNum = 0;
 
         //If there are records read the data and create a member manager with the exisiting members
-        Map<String, TeamMember> members = new HashMap<>();
-        for (String currentLine : data) {
-            String [] fields = currentLine.split(",");
-
+        try (BufferedReader br = new BufferedReader(new FileReader(path))) {
             //Skip the header row
-            if (currentLine.equals(data.get(0))) { continue; }
+            br.readLine(); 
 
-            //Create an exception if it is an empty record
-            if (fields.length != 5 || fields[0].isBlank() || fields[1].isBlank() || fields[2].isBlank()
-                || fields[3].isBlank() || fields[4].isBlank()) {
-                throw new MemberLoadingException ("Member CSV file contains an empty record(s)");
-            }
+            String line;
+            int rowNum = 1;
 
-            //Seperate each attribute
-            String name = fields[0].trim();
-            String phone = fields[1].trim();
-            String email = fields[2].trim();
-            String ID = fields[3].trim();
-            String role = fields[4].trim();
+            //Read line by line of the CSV file
+            while ((line = br.readLine()) != null) {
+                rowNum++;
 
-            //Check each fields are invalid
-            if ((((!isAlpha(name) || !isPhoneValid(phone)) || !isEmailValid(email)) || !ID.matches("SM-\\d{4}")) || !isAlpha(role)) {
-                throw new MemberLoadingException ("The row (%s) contains invalid values".formatted(data.indexOf(currentLine) + 1));
-            } 
+                //Skip if the record is blank
+                if (line.isBlank()) { continue; }
 
-            //Check if it is a duplicate ID
-            if (members.containsKey(ID)) {
-                throw new MemberLoadingException ("Member (%s) is a duplicate ID".formatted(ID));
-            }
-
-            //If the values are valid create the member object
-            TeamMember member = new TeamMember(name, phone, email, ID, role);
-            members.put(ID, member);
-        }
-
-        //Finding the highest ID within the map
-        int maxIDVal = 0;
-        for (String currentId : members.keySet()) {
-            int currentNum = Integer.parseInt(currentId.substring(3));
-                if (currentNum > maxIDVal) {
-                    maxIDVal = currentNum;
+                //Split the fields and allow empty fields
+                String[] fields = line.split(",", -1);
+                if (fields.length != 5) {
+                    throw new MemberLoadingException(
+                        "Row %d: expected 5 fields but found %d".formatted(rowNum, fields.length));
                 }
+
+                //Seperate each attribute
+                String name  = fields[0].trim();
+                String phone = fields[1].trim();
+                String email = fields[2].trim();
+                String id    = fields[3].trim();
+                String role  = fields[4].trim();
+
+                //Check each fields are invalid
+                if (!isAlpha(name) || !isPhoneValid(phone) || !isEmailValid(email)
+                        || !id.matches("SM-\\d{4}") || !isAlpha(role)) {
+                    throw new MemberLoadingException(
+                        "Row %d contains invalid values".formatted(rowNum));
+                }
+
+                //Check if it is a duplicate ID
+                if (members.containsKey(id)) {
+                    throw new MemberLoadingException(
+                        "Row %d: member %s is a duplicate ID".formatted(rowNum, id));
+                }
+
+                //If the values are valid create the member object
+                members.put(id, new TeamMember(name, phone, email, id, role));
+                maxIdNum = Math.max(maxIdNum, Integer.parseInt(id.substring(3)));
+            }
         }
 
-        //Create the new member manager for the system and return it
-        MemberManager memberManager = new MemberManager(members,maxIDVal);
-        return memberManager;
+        //Create the member manager and return the new object
+        return new MemberManager(members, maxIdNum);
     }
 
     //Helper method which is used to validate text
