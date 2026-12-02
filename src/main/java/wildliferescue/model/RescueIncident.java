@@ -12,7 +12,7 @@ import wildliferescue.model.enums.IncidentStatus;
 import wildliferescue.model.enums.PriorityLevel;
 import wildliferescue.model.enums.RiskLevel;
 
-public class RescueIncident {
+public final class RescueIncident {
     
     //Defining the class variables and initializing them
     private final String incidentID;
@@ -28,6 +28,7 @@ public class RescueIncident {
     private PriorityLevel priorityLevel;
     private int priorityScore;
     private RescueTeam assignedTeamID;
+    private final Set<String> requiredSkills;
 
     //Construtor for the rescue incident class
     public RescueIncident(String incidentID, AnimalType animal, AnimalCondition condition, String location, RiskLevel risk,
@@ -44,6 +45,7 @@ public class RescueIncident {
         this.reporter = reporter;
         this.status = IncidentStatus.PENDING_ASSIGNMENT;    
         this.assignedTeamID = null;
+        this.requiredSkills = deriveSkills();
     }
 
     //Getters and setters
@@ -65,6 +67,15 @@ public class RescueIncident {
     public void setPriority(PriorityLevel priorityLevel, int priorityScore) { 
         this.priorityLevel = priorityLevel; 
         this.priorityScore = priorityScore;
+    }
+
+    //This method will derive the required skills into the incident
+    public Set<String> deriveSkills () {
+        Set<String> skills = new HashSet<>();
+        for (EquipmentType current : requirements) {
+            skills.add(current.getSkill().toLowerCase());
+        }
+        return skills;
     }
 
 }
