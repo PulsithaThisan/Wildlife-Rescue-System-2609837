@@ -309,4 +309,26 @@ public class RescueTeam {
         maxNoSimulIncidents = value;
     }
 
+    //This method will allow the user to check if an equipment type is valid
+    public synchronized boolean hasEquipment(Set<EquipmentType> required) {
+        Set<EquipmentType> owned = new HashSet<>();
+        for (Equipment item : equipment) {
+            owned.add(item.getType());
+        }
+        return owned.containsAll(required);
+    }
+
+    //Checks if the team can handle the given animal type
+    public synchronized boolean canHandle(AnimalType animal) {
+        return animal != null && animalCategories.contains(animal);
+    }
+
+    //Checks if the team has every required skill (an empty or null set always passes)
+    public synchronized boolean hasSkills(Set<String> required) {
+        if (required == null || required.isEmpty()) {
+            return true;
+        }
+        return skills.containsAll(required);
+    }
+
 }
