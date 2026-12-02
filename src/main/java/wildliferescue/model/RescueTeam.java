@@ -11,6 +11,7 @@ import wildliferescue.exception.InvalidTeamInformationException;
 import wildliferescue.exception.TeamUnavailableException;
 import wildliferescue.exception.UnableToEditTeamException;
 import wildliferescue.model.enums.AnimalType;
+import wildliferescue.model.enums.EquipmentType;
 import wildliferescue.model.enums.TeamStatus;
 
 public class RescueTeam {
@@ -123,7 +124,13 @@ public class RescueTeam {
             throw new UnableToEditTeamException ("Skill is required");
         }
 
-        return skills.add(skill.trim().toLowerCase());
+        skill = skill.trim().toLowerCase();
+        if (!EquipmentType.isValidSkill(skill)) {
+            throw new UnableToEditTeamException(
+            "Unknown skill '%s'. Valid skills: %s".formatted(skill, EquipmentType.getAllSkills()));
+        }
+        
+        return skills.add(skill);
     }
 
     //This method will remove a skill from the exsisting skill set
