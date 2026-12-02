@@ -15,17 +15,17 @@ import wildliferescue.model.enums.AnimalType;
 import wildliferescue.model.enums.EquipmentType;
 import wildliferescue.model.enums.IncidentStatus;
 
-public class TeamMatch {
+public class TeamMatcher {
 
     private final IncidentManager incidentManager;
     private final TeamManager teamManager;
 
-    public TeamMatch (IncidentManager incidentManager, TeamManager teamManager) {
+    public TeamMatcher (IncidentManager incidentManager, TeamManager teamManager) {
         this.incidentManager = incidentManager;
         this.teamManager = teamManager;
     }
 
-    public List<RescueTeam> matchTeam (String incidentID) 
+    public List<RescueTeam> matchTeams (String incidentID) 
         throws IncidentNotFoundException, InvalidIncidentInformationException, TeamMatchException {
         //Searches for the rescue incident
         RescueIncident incident = incidentManager.searchIncident(incidentID);

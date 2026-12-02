@@ -4,6 +4,7 @@ package wildliferescue.service;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -11,10 +12,14 @@ import java.util.concurrent.ConcurrentHashMap;
 import wildliferescue.exception.IncidentNotFoundException;
 import wildliferescue.exception.InvalidIncidentInformationException;
 import wildliferescue.exception.MissingLocationException;
+import wildliferescue.exception.TeamMatchException;
+import wildliferescue.exception.TeamNotFoundException;
+import wildliferescue.exception.TeamUnavailableException;
 import wildliferescue.exception.UnableToCalculatePriorityException;
 import wildliferescue.exception.UnableToCategorizePriorityException;
 import wildliferescue.model.Reporter;
 import wildliferescue.model.RescueIncident;
+import wildliferescue.model.RescueTeam;
 import wildliferescue.model.enums.AnimalCondition;
 import wildliferescue.model.enums.AnimalType;
 import wildliferescue.model.enums.EquipmentType;
@@ -27,12 +32,14 @@ public class IncidentManager {
     private final Map<String, RescueIncident> incidents;
     private final IdGenerator id;
     private final PriorityClassifier classifier;
+    private final TeamManager teamManager;
     
     //Use this constructor if there are no previosuly stored incidents
-    public IncidentManager () {
+    public IncidentManager (TeamManager teamManager) {
         incidents = new ConcurrentHashMap<>();
         this.id = new IdGenerator("I",0);
         this.classifier = new PriorityClassifier();
+        this.teamManager = teamManager;
     }
 
     //This method will allow the users to report an incident
@@ -131,5 +138,36 @@ public class IncidentManager {
         sorted.sort(Comparator.comparingInt(RescueIncident::getPriorityScore).reversed()
                 .thenComparing(RescueIncident::getIncidentID));
         return sorted;
+    }
+
+    //This method will allow the user to assign an incident to a given team
+    public synchronized RescueTeam assignIncident (List<RescueTeam> teams, String teamID, String incidentID) 
+        throws IncidentNotFoundException, InvalidIncidentInformationException, 
+            TeamNotFoundException, TeamMatchException, TeamUnavailableException {
+        //Obtain the incident using incident search
+        RescueIncident assignIncident = searchIncident(incidentID);
+
+        // Only pending incidents can be assigned
+        if (assignIncident.getStatus() != IncidentStatus.PENDING_ASSIGNMENT) {
+            throw new InvalidIncidentInformationException(
+                "Incident %s is not pending assignment (status: %s)"
+                    .formatted(assignIncident.getIncidentID(), assignIncident.getStatus()));
+        }
+
+        //Obtain the rescue team using team search
+        RescueTeam selectedTeam = teamManager.searchTeam(teamID);
+
+        //Check if the selected team is within the selectable teams list
+        if (!teams.contains(selectedTeam)) {
+            throw new TeamMatchException ("The team %s can not be assigned into the incident %s".formatted(selectedTeam.getTeamID(), assignIncident.getIncidentID()));
+        }
+
+        //Add the assigned incident to the selected team
+        selectedTeam.addIncident(assignIncident.getIncidentID());
+
+        //Update the incident status and add assigned team id into the incident
+        assignIncident.setStatus(IncidentStatus.ASSIGNED);
+        assignIncident.setTeamAssigned(selectedTeam.getTeamID());
+        return selectedTeam;
     }
 }
