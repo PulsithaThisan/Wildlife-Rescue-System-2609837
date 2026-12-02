@@ -22,7 +22,13 @@ public class MemberManager {
     //This will act as a constructor for member manager if no records are added previously
     public MemberManager () {
         members = new HashMap<>();
-        this.id = new IdGenerator ("STAFF-M", 0);
+        this.id = new IdGenerator ("SM", 0);
+    }
+
+    //This will act as a constructor for member manager when there are previous records
+    public MemberManager (Map<String, TeamMember> members, int val) {
+        this.members = members;
+        this.id = new IdGenerator ("SM", val);
     }
 
     //This method will allow users to add members into the system

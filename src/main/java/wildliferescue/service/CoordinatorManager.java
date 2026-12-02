@@ -20,7 +20,7 @@ public class CoordinatorManager {
     //This will act as a constructor for coordinator manager if no records are added previously
     public CoordinatorManager () {
         coordinators = new HashMap<>();
-        this.id = new IdGenerator ("STAFF-C", 0);
+        this.id = new IdGenerator ("SC", 0);
     }
 
     //This method will allow users to add coordinator into the system
