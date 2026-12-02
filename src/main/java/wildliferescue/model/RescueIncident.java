@@ -27,7 +27,7 @@ public final class RescueIncident {
     private IncidentStatus status;
     private PriorityLevel priorityLevel;
     private int priorityScore;
-    private RescueTeam assignedTeamID;
+    private String assignedTeamID;
     private final Set<String> requiredSkills;
 
     //Construtor for the rescue incident class
@@ -61,10 +61,10 @@ public final class RescueIncident {
     public boolean getImmediateDanger() { return this.isImmediateDanger; }
     public Set<EquipmentType> getRequiredEquipment() { return Collections.unmodifiableSet(requirements); }
     public Reporter getReporter() { return this.reporter; }
-    public RescueTeam getRescueTeam () { return this.assignedTeamID; }
+    public String getRescueTeam () { return this.assignedTeamID; }
     public Set<String> getRequiredSkills () { return Collections.unmodifiableSet(requiredSkills); }
     public void setStatus(IncidentStatus status) { this.status = status; }
-    public void setTeamAssigned (RescueTeam rescueTeam) { this.assignedTeamID = rescueTeam; }
+    public void setTeamAssigned (String rescueTeam) { this.assignedTeamID = rescueTeam; }
     public void setPriority(PriorityLevel priorityLevel, int priorityScore) { 
         this.priorityLevel = priorityLevel; 
         this.priorityScore = priorityScore;
