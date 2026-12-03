@@ -19,7 +19,7 @@ public class LoadEquipmentData {
         //Initialize the path, buffered reader and max id
         String path = "urban_wildlife_rescue_system/data/equipment.csv";
         Map<String, Equipment> equipments = new HashMap<>();
-        int maxIdNum = 0;
+        int maxidNum = 0;
 
         //If there are records read the data and create a equipment manager with the exisiting equipments
         try (BufferedReader br = new BufferedReader(new FileReader(path))) {
@@ -44,14 +44,13 @@ public class LoadEquipmentData {
                 }
 
                 //Seperate each attribute
-                String ID = fields[0].trim();
+                String id = fields[0].trim();
                 String name = fields[1].trim();
                 String model = fields[2].trim();
                 String type = fields[3].trim().toUpperCase();
 
                 //Check each fields are invalid
-                if ((name == null || name.isBlank())|| (model == null || model.isBlank())
-                        || !ID.matches("E-\\d{4}")) {
+                if ((name.isBlank()) || (model.isBlank()) || !id.matches("E-\\d{4}")) {
                     throw new EquipmentLoadingException(
                         "Row %d contains invalid values".formatted(rowNum));
                 }
@@ -65,19 +64,19 @@ public class LoadEquipmentData {
                         "Row %d contains invalid values".formatted(rowNum));
                 }
 
-                //Check if it is a duplicate ID
-                if (equipments.containsKey(ID)) {
+                //Check if it is a duplicate id
+                if (equipments.containsKey(id)) {
                     throw new EquipmentLoadingException(
-                        "Row %d: equipment %s is a duplicate ID".formatted(rowNum, ID));
+                        "Row %d: equipment %s is a duplicate id".formatted(rowNum, id));
                 }
 
                 //If the values are valid create the equipment object
-                equipments.put(ID, new Equipment(ID, name, model, convertedType));
-                maxIdNum = Math.max(maxIdNum, Integer.parseInt(ID.substring(3)));
+                equipments.put(id, new Equipment(id, name, model, convertedType));
+                maxidNum = Math.max(maxidNum, Integer.parseInt(id.substring(2)));
             }
         }
 
         //Create the equipment manager and return the new object
-        return new EquipmentManager(equipments, maxIdNum);
+        return new EquipmentManager(equipments, maxidNum);
     }
 }
