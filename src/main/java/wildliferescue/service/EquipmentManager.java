@@ -25,6 +25,12 @@ public class EquipmentManager {
         this.id = new IdGenerator("E", 0);
     }
 
+    //This method is used if equipments are previously added
+    public EquipmentManager (Map<String, Equipment> equipments, int value) {
+        this.equipments = equipments;
+        this.id = new IdGenerator("E", value);
+    }
+
     //This method will allow the user to add an equipment
     public Equipment addEquipment (String name, String model, EquipmentType type) throws InvalidEquipmentInformationException{
         //This array list stores all the errors
