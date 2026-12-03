@@ -19,13 +19,13 @@ public class EquipmentManager {
     private final Map<String, Equipment> equipments;
     private final IdGenerator id;
 
-    //This method is used if no equipments are previously added
+    //This constructor is used if no equipments are previously added
     public EquipmentManager () {
         equipments = new HashMap<>();
         this.id = new IdGenerator("E", 0);
     }
 
-    //This method is used if equipments are previously added
+    //This constructor is used if equipments are previously added
     public EquipmentManager (Map<String, Equipment> equipments, int value) {
         this.equipments = equipments;
         this.id = new IdGenerator("E", value);
