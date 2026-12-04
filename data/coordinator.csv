@@ -1,4 +1,4 @@
-name,phone,email,id,role
-Anura Dissanayake,0771239876,anura@example.com,SC-0001,Senior Coordinator
-Priyanka Herath,0712348765,priyanka@example.com,SC-0002,Dispatch Coordinator
-Lakmal Bandara,0763457654,lakmal@example.com,SC-0003,Field Coordinator
+name,phone,email,id
+Anura Dissanayake,0771239876,anura@example.com,SC-0001
+Priyanka Herath,0712348765,priyanka@example.com,SC-0002
+Lakmal Bandara,0763457654,lakmal@example.com,SC-0003
