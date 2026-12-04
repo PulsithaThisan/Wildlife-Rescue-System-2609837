@@ -1,6 +1,7 @@
 package wildliferescue.service;
 
 //Importing relavent packages and other codes
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -28,16 +29,22 @@ public class TeamManager {
 
     //No parameter constructor is made, used if no previous teams have been registered
     public TeamManager () {
-        this.teams = new HashMap <>();
-        this.id = new IdGenerator("TEAM", 0);
-        saveTeamData = new SaveTeamData();
+        this(Path.of("data/teams.csv"));
+    }
+
+    public TeamManager(Path savePath) {
+        this(new HashMap<>(), 0, savePath);
     }
 
     //Parameter constructor is made, used if previously teams have been registered
     public TeamManager (Map <String, RescueTeam> teams, int value) {
+        this(teams, value, Path.of("data/teams.csv"));
+    }
+
+    public TeamManager(Map<String, RescueTeam> teams, int value, Path savePath) {
         this.teams = teams;
         this.id = new IdGenerator("TEAM", value);
-        saveTeamData = new SaveTeamData();
+        saveTeamData = new SaveTeamData(savePath);
     }
 
     //This method registers a team into the Map

@@ -6,8 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Set;
+import java.nio.file.Path;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import wildliferescue.TestFixtures;
 import wildliferescue.exception.IncidentNotFoundException;
@@ -15,6 +17,7 @@ import wildliferescue.exception.InvalidIncidentInformationException;
 import wildliferescue.exception.MissingLocationException;
 import wildliferescue.exception.TeamMatchException;
 import wildliferescue.exception.TeamNotFoundException;
+import wildliferescue.io.LoadIncidentData;
 import wildliferescue.model.Reporter;
 import wildliferescue.model.RescueIncident;
 import wildliferescue.model.RescueTeam;
@@ -27,9 +30,13 @@ import wildliferescue.model.enums.RiskLevel;
 
 class IncidentManagerTest {
 
+    @TempDir
+    Path tempDir;
+
     @Test
     void reportsIncidentsWithPriorityAndReturnsPendingIncidentsByPriority() throws Exception {
-        IncidentManager manager = new IncidentManager(new TeamManager());
+        TeamManager teams = new TeamManager(tempDir.resolve("teams.csv"));
+        IncidentManager manager = new IncidentManager(teams, tempDir.resolve("incidents.csv"));
         Reporter reporter = new Reporter("Alex", "0712345678", "alex@example.com", false);
         RescueIncident low = manager.reportIncident(AnimalType.BIRD, AnimalCondition.ABANDONED,
                 "North Park", RiskLevel.LOW, 1, false, Set.of(), reporter);
@@ -43,12 +50,16 @@ class IncidentManagerTest {
         assertEquals(urgent, manager.searchIncident(" i-0002 "));
         assertThrows(UnsupportedOperationException.class, () -> manager.getAllIncidents().clear());
         assertThrows(IncidentNotFoundException.class, () -> manager.searchIncident("I-9999"));
+
+        IncidentManager persisted = new LoadIncidentData(tempDir.resolve("incidents.csv")).loadIncidentData(teams);
+        assertEquals(2, persisted.getAllIncidents().size());
+        assertEquals(7, persisted.searchIncident(urgent.getIncidentID()).getNoOfAnimals());
     }
 
     @Test
     void rejectsInvalidReportsAndAssignmentAttempts() throws Exception {
-        TeamManager teams = new TeamManager();
-        IncidentManager incidents = new IncidentManager(teams);
+        TeamManager teams = new TeamManager(tempDir.resolve("teams.csv"));
+        IncidentManager incidents = new IncidentManager(teams, tempDir.resolve("incidents.csv"));
         Reporter reporter = new Reporter("Alex", "0712345678", "alex@example.com", false);
 
         assertThrows(MissingLocationException.class, () -> incidents.reportIncident(AnimalType.BIRD,
@@ -72,5 +83,10 @@ class IncidentManagerTest {
         assertEquals(team.getTeamID(), incident.getRescueTeam());
         assertThrows(InvalidIncidentInformationException.class,
                 () -> incidents.assignIncident(List.of(team), team.getTeamID(), incident.getIncidentID()));
+
+        RescueIncident persisted = new LoadIncidentData(tempDir.resolve("incidents.csv"))
+                .loadIncidentData(teams).searchIncident(incident.getIncidentID());
+        assertEquals(IncidentStatus.ASSIGNED, persisted.getStatus());
+        assertEquals(team.getTeamID(), persisted.getRescueTeam());
     }
 }

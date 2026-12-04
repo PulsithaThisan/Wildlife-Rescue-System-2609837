@@ -1,6 +1,7 @@
 package wildliferescue.service;
 
 //Importing relavent codes and libraries
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -38,20 +39,25 @@ public class IncidentManager {
     
     //Use this constructor if there are no previosuly stored incidents
     public IncidentManager (TeamManager teamManager) {
-        incidents = new ConcurrentHashMap<>();
-        this.id = new IdGenerator("I",0);
-        this.classifier = new PriorityClassifier();
-        this.teamManager = teamManager;
-        saveIncidentData = new SaveIncidentData();
+        this(teamManager, Path.of("data/incidents.csv"));
+    }
+
+    public IncidentManager(TeamManager teamManager, Path savePath) {
+        this(teamManager, new ConcurrentHashMap<>(), 0, savePath);
     }
 
     //Use this constructor if there are previosuly stored incidents
     public IncidentManager (TeamManager teamManager, Map<String, RescueIncident> incidentManager, int value) {
+        this(teamManager, incidentManager, value, Path.of("data/incidents.csv"));
+    }
+
+    public IncidentManager(TeamManager teamManager, Map<String, RescueIncident> incidentManager, int value,
+            Path savePath) {
         incidents = incidentManager;
         this.id = new IdGenerator("I",value);
         this.classifier = new PriorityClassifier();
         this.teamManager = teamManager;
-        saveIncidentData = new SaveIncidentData();
+        saveIncidentData = new SaveIncidentData(savePath);
     }
 
     //This method will allow the users to report an incident

@@ -201,7 +201,7 @@ public class LoadIncidentData {
         }
 
         //Create the manager and return it
-        IncidentManager incidentManager = new IncidentManager(teamManager, incidents, maxidNum);
+        IncidentManager incidentManager = new IncidentManager(teamManager, incidents, maxidNum, path);
         return incidentManager;
     }
 

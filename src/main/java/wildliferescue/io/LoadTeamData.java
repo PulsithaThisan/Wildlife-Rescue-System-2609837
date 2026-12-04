@@ -177,7 +177,7 @@ public class LoadTeamData {
             }
             
             //Create the team manager object
-            TeamManager teamManager = new TeamManager(teams, maxidNum);
+            TeamManager teamManager = new TeamManager(teams, maxidNum, path);
             return teamManager;
         }
     }

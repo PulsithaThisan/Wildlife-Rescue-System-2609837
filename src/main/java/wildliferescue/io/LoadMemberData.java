@@ -79,7 +79,7 @@ public class LoadMemberData {
         }
 
         //Create the member manager and return the new object
-        return new MemberManager(members, maxIdNum);
+        return new MemberManager(members, maxIdNum, path);
     }
 
     //Helper method which is used to validate text

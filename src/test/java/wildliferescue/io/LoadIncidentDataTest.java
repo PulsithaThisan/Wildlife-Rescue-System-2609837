@@ -41,7 +41,7 @@ class LoadIncidentDataTest {
     @BeforeEach
     void setUp() throws Exception {
         csvFile = tempDir.resolve("incidents.csv");
-        teamManager = new TeamManager();
+        teamManager = new TeamManager(tempDir.resolve("teams.csv"));
     }
 
     @Test

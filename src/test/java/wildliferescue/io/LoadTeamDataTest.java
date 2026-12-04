@@ -38,8 +38,8 @@ class LoadTeamDataTest {
     @BeforeEach
     void setUp() throws Exception {
         csvFile = tempDir.resolve("teams.csv");
-        memberManager = new MemberManager();
-        equipmentManager = new EquipmentManager();
+        memberManager = new MemberManager(tempDir.resolve("members.csv"));
+        equipmentManager = new EquipmentManager(tempDir.resolve("equipment.csv"));
         memberManager.addMember("Alex Rescue", "0712345678", "alex@example.com", "Handler");
         memberManager.addMember("Sam Helper", "0723456789", "sam@example.com", "Tracker");
         equipmentManager.addEquipment("Rescue Net", "NET-1", EquipmentType.NET);

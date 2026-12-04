@@ -87,6 +87,6 @@ public class LoadEquipmentData {
         }
 
         //Create the equipment manager and return the new object
-        return new EquipmentManager(equipments, maxidNum);
+        return new EquipmentManager(equipments, maxidNum, path);
     }
 }

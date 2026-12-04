@@ -78,7 +78,7 @@ public class LoadCoordinatorData {
         }
 
         //Create the member manager and return the new object
-        return new CoordinatorManager(coordinators, maxIdNum);
+        return new CoordinatorManager(coordinators, maxIdNum, path);
     }
 
     //Helper method which is used to validate text

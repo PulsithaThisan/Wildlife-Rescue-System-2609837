@@ -3,10 +3,12 @@ package wildliferescue.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import wildliferescue.TestFixtures;
 import wildliferescue.exception.TeamMatchException;
@@ -21,9 +23,12 @@ import wildliferescue.model.enums.RiskLevel;
 
 class TeamMatcherTest {
 
+    @TempDir
+    Path tempDir;
+
     @Test
     void filtersIncompatibleTeamsAndRanksCompatibleTeamsByWorkloadAndCapacity() throws Exception {
-        TeamManager teamManager = new TeamManager();
+        TeamManager teamManager = new TeamManager(tempDir.resolve("teams.csv"));
         RescueTeam first = teamManager.registerTeam(List.of(TestFixtures.member("M1")),
                 Set.of(AnimalType.BIRD), Set.of("capture"), Set.of(TestFixtures.equipment("E1", EquipmentType.NET)), 2);
         RescueTeam second = teamManager.registerTeam(List.of(TestFixtures.member("M2")),
@@ -40,7 +45,7 @@ class TeamMatcherTest {
         first.addIncident("OLD-1");
         second.addIncident("OLD-2");
         third.addIncident("OLD-3");
-        IncidentManager incidentManager = new IncidentManager(teamManager);
+        IncidentManager incidentManager = new IncidentManager(teamManager, tempDir.resolve("incidents.csv"));
         RescueIncident incident = incidentManager.reportIncident(AnimalType.BIRD, AnimalCondition.INJURED,
                 "Park", RiskLevel.HIGH, 1, true, Set.of(EquipmentType.NET),
                 new Reporter("Alex", "0712345678", "alex@example.com", false));
@@ -51,8 +56,8 @@ class TeamMatcherTest {
 
     @Test
     void rejectsIncidentsThatAreNotPending() throws Exception {
-        TeamManager teams = new TeamManager();
-        IncidentManager incidents = new IncidentManager(teams);
+        TeamManager teams = new TeamManager(tempDir.resolve("teams.csv"));
+        IncidentManager incidents = new IncidentManager(teams, tempDir.resolve("incidents.csv"));
         RescueIncident incident = incidents.reportIncident(AnimalType.BIRD, AnimalCondition.INJURED,
                 "Park", RiskLevel.HIGH, 1, true, Set.of(),
                 new Reporter("Alex", "0712345678", "alex@example.com", false));

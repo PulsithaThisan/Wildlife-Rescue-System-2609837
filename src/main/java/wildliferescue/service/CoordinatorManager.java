@@ -1,5 +1,6 @@
 package wildliferescue.service;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -22,16 +23,22 @@ public class CoordinatorManager {
 
     //This will act as a constructor for coordinator manager if no records are added previously
     public CoordinatorManager () {
-        coordinators = new HashMap<>();
-        this.id = new IdGenerator ("SC", 0);
-        saveCoordinatorData = new SaveCoordinatorData();
+        this(Path.of("data/coordinators.csv"));
+    }
+
+    public CoordinatorManager(Path savePath) {
+        this(new HashMap<>(), 0, savePath);
     }
 
     //This will act as a constructor for coordinator manager if records are added previously
     public CoordinatorManager (Map<String, RescueCoordinator> coordinators, int value) {
+        this(coordinators, value, Path.of("data/coordinators.csv"));
+    }
+
+    public CoordinatorManager(Map<String, RescueCoordinator> coordinators, int value, Path savePath) {
         this.coordinators = coordinators;
         this.id = new IdGenerator ("SC", value);
-        saveCoordinatorData = new SaveCoordinatorData();
+        saveCoordinatorData = new SaveCoordinatorData(savePath);
     }
 
     //This method will allow users to add coordinator into the system

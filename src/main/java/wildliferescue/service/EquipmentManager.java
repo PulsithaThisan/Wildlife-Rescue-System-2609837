@@ -1,6 +1,7 @@
 package wildliferescue.service;
 
 //Importing the relavent packages and codes
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -24,16 +25,22 @@ public class EquipmentManager {
 
     //This constructor is used if no equipments are previously added
     public EquipmentManager () {
-        equipments = new HashMap<>();
-        this.id = new IdGenerator("E", 0);
-        saveEquipmentData = new SaveEquipmentData();
+        this(Path.of("data/equipment.csv"));
+    }
+
+    public EquipmentManager(Path savePath) {
+        this(new HashMap<>(), 0, savePath);
     }
 
     //This constructor is used if equipments are previously added
     public EquipmentManager (Map<String, Equipment> equipments, int value) {
+        this(equipments, value, Path.of("data/equipment.csv"));
+    }
+
+    public EquipmentManager(Map<String, Equipment> equipments, int value, Path savePath) {
         this.equipments = equipments;
         this.id = new IdGenerator("E", value);
-        saveEquipmentData = new SaveEquipmentData();
+        saveEquipmentData = new SaveEquipmentData(savePath);
     }
 
     //This method will allow the user to add an equipment

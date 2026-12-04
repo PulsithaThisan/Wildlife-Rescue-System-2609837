@@ -1,6 +1,7 @@
 package wildliferescue.service;
 
 //Importing relavent packages and codes
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -24,16 +25,22 @@ public class MemberManager {
 
     //This will act as a constructor for member manager if no records are added previously
     public MemberManager () {
-        members = new HashMap<>();
-        this.id = new IdGenerator ("SM", 0);
-        saveMemberData = new SaveMemberData();
+        this(Path.of("data/members.csv"));
+    }
+
+    public MemberManager(Path savePath) {
+        this(new HashMap<>(), 0, savePath);
     }
 
     //This will act as a constructor for member manager when there are previous records
     public MemberManager (Map<String, TeamMember> members, int val) {
+        this(members, val, Path.of("data/members.csv"));
+    }
+
+    public MemberManager(Map<String, TeamMember> members, int val, Path savePath) {
         this.members = members;
         this.id = new IdGenerator ("SM", val);
-        saveMemberData = new SaveMemberData();
+        saveMemberData = new SaveMemberData(savePath);
     }
 
     //This method will allow users to add members into the system
