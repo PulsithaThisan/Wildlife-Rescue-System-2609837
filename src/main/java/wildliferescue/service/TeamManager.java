@@ -159,7 +159,7 @@ public class TeamManager {
 
     //This method will allow the rescue team to mark an incident as completed
     public synchronized RescueIncident markIncidentComplete (String incidentID, IncidentManager incidentManager, String currentTeam) 
-                        throws IncidentNotFoundException, InvalidIncidentInformationException, TeamNotFoundException, IncidentCompleteException {
+                        throws IncidentNotFoundException, InvalidIncidentInformationException, TeamNotFoundException, IncidentCompleteException, SaveTeamException {
         //Search for the incident
         RescueIncident incident = incidentManager.searchIncident(incidentID);
 
@@ -173,6 +173,9 @@ public class TeamManager {
 
         //Mark the incident status as complete
         incident.setStatus(IncidentStatus.COMPLETED);
+        
+        //Save the teams to the CSV file
+        saveTeamData.saveTeams(getAllTeams());
         return incident;
     }
 }

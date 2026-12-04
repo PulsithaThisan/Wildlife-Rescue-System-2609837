@@ -197,7 +197,8 @@ public class IncidentManager {
     }
 
     //This method will allow the coordinator to cancel an incident
-    public synchronized RescueIncident cancelIncident (String incidentID) throws IncidentNotFoundException, InvalidIncidentInformationException, IncidentCancelException{
+    public synchronized RescueIncident cancelIncident (String incidentID) 
+        throws IncidentNotFoundException, InvalidIncidentInformationException, IncidentCancelException, SaveIncidentException{
         //Search for the incident
         RescueIncident incident = searchIncident(incidentID);
 
@@ -218,6 +219,9 @@ public class IncidentManager {
 
         //Mark the incident as canceled in incidents
         incident.setStatus(IncidentStatus.CANCELED);
+
+        //Save the teams to the CSV file
+        saveIncidentData.saveIncidents(getAllIncidents());
         return incident;
     }
 }
