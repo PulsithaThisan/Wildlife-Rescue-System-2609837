@@ -4,6 +4,7 @@ package wildliferescue.io;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -13,15 +14,24 @@ import wildliferescue.service.MemberManager;
 
 public class LoadMemberData {
 
+    private final Path path;
+
+    public LoadMemberData() {
+        this(Path.of("urban_wildlife_rescue_system/data/members.csv"));
+    }
+
+    LoadMemberData(Path path) {
+        this.path = path;
+    }
+
     //This method will allow to load the member CSV file when starting the systems
     public MemberManager loadMemberCSV() throws IOException, MemberLoadingException {
         //Initialize the path, buffered reader and max id
-        String path = "urban_wildlife_rescue_system/data/members.csv";
         Map<String, TeamMember> members = new HashMap<>();
         int maxIdNum = 0;
 
         //If there are records read the data and create a member manager with the exisiting members
-        try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(path.toFile()))) {
             //Skip the header row
             br.readLine(); 
 

@@ -4,6 +4,7 @@ package wildliferescue.io;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -14,15 +15,24 @@ import wildliferescue.service.EquipmentManager;
 
 public class LoadEquipmentData {
 
+    private final Path path;
+
+    public LoadEquipmentData() {
+        this(Path.of("urban_wildlife_rescue_system/data/equipment.csv"));
+    }
+
+    LoadEquipmentData(Path path) {
+        this.path = path;
+    }
+
     //This method will allow to load the equipment CSV file when starting the systems
     public EquipmentManager loadEquipmentManager() throws IOException, EquipmentLoadingException {
         //Initialize the path, buffered reader and max id
-        String path = "urban_wildlife_rescue_system/data/equipment.csv";
         Map<String, Equipment> equipments = new HashMap<>();
         int maxidNum = 0;
 
         //If there are records read the data and create a equipment manager with the exisiting equipments
-        try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(path.toFile()))) {
             //Skip the header row
             br.readLine(); 
 
