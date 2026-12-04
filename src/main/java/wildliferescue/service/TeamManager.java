@@ -30,6 +30,12 @@ public class TeamManager {
         this.id = new IdGenerator("TEAM", 0);
     }
 
+    //Parameter constructor is made, used if previously teams have been registered
+    public TeamManager (Map <String, RescueTeam> teams, int value) {
+        this.teams = teams;
+        this.id = new IdGenerator("TEAM", value);
+    }
+
     //This method registers a team into the Map
     public RescueTeam registerTeam (List<TeamMember> members, Set<AnimalType> animalCategories, Set<String> skills, 
                         Set<Equipment> equipment, int maxNoSimulIncidents) throws InvalidTeamInformationException {
