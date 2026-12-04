@@ -29,7 +29,7 @@ public class SaveCoordinatorData {
 
         try (BufferedWriter bw = Files.newBufferedWriter(temp)) {
             //The header must match the one the loader skips
-            bw.write("name,phone,email,id,role");
+            bw.write("name,phone,email,id");
             bw.newLine();
 
             for (RescueCoordinator i : coordinators) {
