@@ -34,7 +34,7 @@ public class LoadIncidentData {
         this.path = path;
     }
 
-    public IncidentManager loadIncidentData (TeamManager teamManager) throws IOException, IncidentLoadingException {
+    public IncidentManager loadIncidentCSV (TeamManager teamManager) throws IOException, IncidentLoadingException {
         //Initialize the path, buffered reader and max id
         Map<String, RescueIncident> incidents = new ConcurrentHashMap<>();
         int maxidNum = 0;

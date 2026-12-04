@@ -26,7 +26,7 @@ public class LoadEquipmentData {
     }
 
     //This method will allow to load the equipment CSV file when starting the systems
-    public EquipmentManager loadEquipmentManager() throws IOException, EquipmentLoadingException {
+    public EquipmentManager loadEquipmentCSV() throws IOException, EquipmentLoadingException {
         //Initialize the path, buffered reader and max id
         Map<String, Equipment> equipments = new HashMap<>();
         int maxidNum = 0;

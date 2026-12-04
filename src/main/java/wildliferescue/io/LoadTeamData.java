@@ -39,7 +39,7 @@ public class LoadTeamData {
         this.path = path;
     }
 
-    public TeamManager LoadTeamData (MemberManager memberManager, EquipmentManager equipmentManager) throws IOException, 
+    public TeamManager loadTeamCSV (MemberManager memberManager, EquipmentManager equipmentManager) throws IOException, 
                                                             TeamLoadingException, InvalidTeamInformationException {
         //Initialize the path, buffered reader and max id
         Map<String, RescueTeam> teams = new HashMap<>();

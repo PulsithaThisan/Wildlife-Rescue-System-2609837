@@ -25,7 +25,7 @@ public class LoadCoordinatorData {
     }
 
     //This method will allow to load the member CSV file when starting the systems
-    public CoordinatorManager LoadCoordinatorData() throws IOException, CoordinatorLoadingException {
+    public CoordinatorManager loadCoordinatorCSV() throws IOException, CoordinatorLoadingException {
         //Initialize the path, buffered reader and max id
         Map<String, RescueCoordinator> coordinators = new HashMap<>();
         int maxIdNum = 0;
