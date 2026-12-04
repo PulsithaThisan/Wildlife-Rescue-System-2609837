@@ -58,5 +58,4 @@ public class SaveMemberData {
                 i.getRole());
     }
 
-
 }
