@@ -16,4 +16,7 @@ public class Reporter extends Person {
     @Override 
     public String getRoleDescription () {return isStaff ? "Staff Reporter" : "Public Reporter" ;}
 
+    //Getter for isStaff value
+    public boolean getIsStaff () {return this.isStaff; }
+
 }
