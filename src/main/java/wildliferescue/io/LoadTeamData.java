@@ -121,20 +121,23 @@ public class LoadTeamData {
                 }
 
                 //Obtian all the equipment objects using the saved equipment ids
-                String [] equipmentsIds = equipment.split(";");
                 Set<Equipment> equipmentListObj = new HashSet<>();
-                for (String current : equipmentsIds) {
-                    try {
-                        Equipment search = equipmentManager.searchEquipment(current);
-                        equipmentListObj.add(search);
-                    } catch (EquipmentNotFoundException e) {
-                        throw new TeamLoadingException ("Row %d contains invalid values".formatted(rowNum));
+                if (!equipment.isBlank()) {
+                    for (String current : equipment.split(";")) {
+                        try {
+                            Equipment search = equipmentManager.searchEquipment(current);
+                            equipmentListObj.add(search);
+                        } catch (EquipmentNotFoundException e) {
+                            throw new TeamLoadingException ("Row %d contains invalid values".formatted(rowNum));
+                        }
                     }
                 }
-
+                
                 //Obtain all the active incidents from the given string
-                String[] activeIncidentIdsSplit = activeIncidentsIds.split(";");
-                List<String> acitveIncidentList = new ArrayList<>(Arrays.asList(activeIncidentIdsSplit));
+                List<String> acitveIncidentList = new ArrayList<>();
+                if (!activeIncidentsIds.isBlank()) {
+                    acitveIncidentList.addAll(Arrays.asList(activeIncidentsIds.split(";")));
+                }
 
                 //Validate the team status and derive the status value
                 TeamStatus formatStatus = null;
