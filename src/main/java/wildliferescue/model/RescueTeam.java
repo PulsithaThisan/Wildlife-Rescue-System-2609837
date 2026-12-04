@@ -65,6 +65,19 @@ public class RescueTeam {
         this.activeIncidentsIds = new ArrayList <>();
     }
 
+    //Constructor for the rescue team if teams have been previously loaded
+    public RescueTeam (String teamID, List<TeamMember> members, Set<AnimalType> animalCategories, Set<String> skills, 
+                        Set<Equipment> equipment, int maxNoSimulIncidents, List<String> activeIncidentsIds, TeamStatus status) {
+        this.teamID = teamID;
+        this.members = members;
+        this.animalCategories = animalCategories;
+        this.skills = skills;
+        this.equipment = equipment;
+        this.maxNoSimulIncidents = maxNoSimulIncidents;
+        this.activeIncidentsIds = activeIncidentsIds;
+        this.status = status;
+    }
+
     //Getters and setters
     public String getTeamID () { return this.teamID; }
     public synchronized List<TeamMember> getMembers () { return new ArrayList<>(members); }
