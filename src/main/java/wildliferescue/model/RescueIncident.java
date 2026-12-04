@@ -48,6 +48,27 @@ public final class RescueIncident {
         this.requiredSkills = deriveSkills();
     }
 
+    //Construtor for the rescue incident class when loading from exsisting records
+    public RescueIncident(String incidentID, AnimalType animal, AnimalCondition condition, String location, RiskLevel risk,
+            int noOfAnimals, boolean isImmediateDanger, Set<EquipmentType> requirements, Reporter reporter, IncidentStatus status
+            ,int priorityScore, PriorityLevel priorityLevel, String assignedTeamID) {
+
+        this.incidentID = incidentID;
+        this.animal = animal;
+        this.condition = condition;
+        this.location = location.trim();
+        this.risk = risk;
+        this.noOfAnimals = noOfAnimals;
+        this.isImmediateDanger = isImmediateDanger;
+        this.requirements = requirements;
+        this.reporter = reporter;
+        this.status = status;    
+        this.assignedTeamID = assignedTeamID;
+        this.requiredSkills = deriveSkills();
+        this.priorityLevel = priorityLevel;
+        this.priorityScore = priorityScore;
+    }
+
     //Getters and setters
     public IncidentStatus getStatus() { return this.status; }
     public int getPriorityScore() { return this.priorityScore; }
