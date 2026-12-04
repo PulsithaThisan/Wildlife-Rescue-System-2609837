@@ -1,11 +1,10 @@
 package wildliferescue.service;
 
+import java.nio.file.Path;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
-
-import java.nio.file.Path;
-
 import org.junit.jupiter.api.io.TempDir;
 
 import wildliferescue.exception.CoordinatorNotFoundException;
@@ -32,7 +31,7 @@ class CoordinatorManagerTest {
         assertEquals("Avery Smith", manager.editCoordinator(other.getStaffID(), "Avery Smith", 1).getName());
         assertEquals("avery@example.com", manager.editCoordinator(other.getStaffID(), "avery@example.com", 3).getEmail());
         CoordinatorManager edited = new LoadCoordinatorData(tempDir.resolve("coordinators.csv"))
-                .LoadCoordinatorData();
+                .loadCoordinatorCSV();
         assertEquals("Avery Smith", edited.searchRescueCoordinator(other.getStaffID()).getName());
         assertEquals("avery@example.com", edited.searchRescueCoordinator(other.getStaffID()).getEmail());
         assertThrows(UnableToEditCoordinatorException.class,
@@ -43,7 +42,7 @@ class CoordinatorManagerTest {
         assertThrows(CoordinatorNotFoundException.class, () -> manager.searchRescueCoordinator(other.getStaffID()));
 
         CoordinatorManager persisted = new LoadCoordinatorData(tempDir.resolve("coordinators.csv"))
-                .LoadCoordinatorData();
+                .loadCoordinatorCSV();
         assertEquals(1, persisted.getAllCoordinators().size());
         assertEquals(active.getName(), persisted.searchRescueCoordinator(active.getStaffID()).getName());
     }

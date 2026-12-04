@@ -1,13 +1,12 @@
 package wildliferescue.service;
 
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.util.List;
-import java.util.Set;
-import java.nio.file.Path;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -51,7 +50,7 @@ class IncidentManagerTest {
         assertThrows(UnsupportedOperationException.class, () -> manager.getAllIncidents().clear());
         assertThrows(IncidentNotFoundException.class, () -> manager.searchIncident("I-9999"));
 
-        IncidentManager persisted = new LoadIncidentData(tempDir.resolve("incidents.csv")).loadIncidentData(teams);
+        IncidentManager persisted = new LoadIncidentData(tempDir.resolve("incidents.csv")).loadIncidentCSV(teams);
         assertEquals(2, persisted.getAllIncidents().size());
         assertEquals(7, persisted.searchIncident(urgent.getIncidentID()).getNoOfAnimals());
     }
@@ -85,7 +84,7 @@ class IncidentManagerTest {
                 () -> incidents.assignIncident(List.of(team), team.getTeamID(), incident.getIncidentID()));
 
         RescueIncident persisted = new LoadIncidentData(tempDir.resolve("incidents.csv"))
-                .loadIncidentData(teams).searchIncident(incident.getIncidentID());
+                .loadIncidentCSV(teams).searchIncident(incident.getIncidentID());
         assertEquals(IncidentStatus.ASSIGNED, persisted.getStatus());
         assertEquals(team.getTeamID(), persisted.getRescueTeam());
     }

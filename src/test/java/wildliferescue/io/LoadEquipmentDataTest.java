@@ -1,12 +1,11 @@
 package wildliferescue.io;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -81,7 +80,7 @@ class LoadEquipmentDataTest {
         String content = HEADER + System.lineSeparator()
                 + String.join(System.lineSeparator(), rows) + System.lineSeparator();
         Files.writeString(csvFile, content);
-        return new LoadEquipmentData(csvFile).loadEquipmentManager();
+        return new LoadEquipmentData(csvFile).loadEquipmentCSV();
     }
 
     private void assertRejected(int field, String value) throws Exception {

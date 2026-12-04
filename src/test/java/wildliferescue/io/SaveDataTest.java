@@ -1,15 +1,14 @@
 package wildliferescue.io;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -51,7 +50,7 @@ class SaveDataTest {
 
         new SaveCoordinatorData(csvFile).saveCoordinator(List.of(coordinator));
 
-        CoordinatorManager loaded = new LoadCoordinatorData(csvFile).LoadCoordinatorData();
+        CoordinatorManager loaded = new LoadCoordinatorData(csvFile).loadCoordinatorCSV();
         assertEquals(1, loaded.getAllCoordinators().size());
         assertEquals(coordinator.getEmail(), loaded.searchRescueCoordinator("SC-0001").getEmail());
     }
@@ -76,7 +75,7 @@ class SaveDataTest {
 
         new SaveEquipmentData(csvFile).saveEquipment(List.of(equipment));
 
-        EquipmentManager loaded = new LoadEquipmentData(csvFile).loadEquipmentManager();
+        EquipmentManager loaded = new LoadEquipmentData(csvFile).loadEquipmentCSV();
         assertEquals(1, loaded.getAllEquipment().size());
         assertEquals(EquipmentType.NET, loaded.searchEquipment("E-0001").getType());
     }
@@ -97,7 +96,7 @@ class SaveDataTest {
 
         new SaveTeamData(csvFile).saveTeams(List.of(team));
 
-        RescueTeam loaded = new LoadTeamData(csvFile).LoadTeamData(members, equipments)
+        RescueTeam loaded = new LoadTeamData(csvFile).loadTeamCSV(members, equipments)
                 .searchTeam("TEAM-0001");
         assertEquals(List.of(member.getStaffID()), loaded.getMembers().stream().map(TeamMember::getStaffID).toList());
         assertEquals(Set.of(AnimalType.MAMMAL), loaded.getAnimalCategories());
@@ -124,7 +123,7 @@ class SaveDataTest {
 
         new SaveIncidentData(csvFile).saveIncidents(List.of(incident));
 
-        IncidentManager loadedManager = new LoadIncidentData(csvFile).loadIncidentData(teams);
+        IncidentManager loadedManager = new LoadIncidentData(csvFile).loadIncidentCSV(teams);
         RescueIncident loaded = loadedManager.searchIncident("I-0007");
         assertEquals(1, loadedManager.getAllIncidents().size());
         assertEquals(7, loaded.getNoOfAnimals());

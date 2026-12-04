@@ -1,13 +1,12 @@
 package wildliferescue.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -38,14 +37,14 @@ class EquipmentManagerTest {
         assertEquals(equipment, team.findEquipment(equipment));
         assertThrows(UnsupportedOperationException.class, () -> equipmentManager.getAllEquipment().clear());
         EquipmentManager persistedAfterAdd =
-                new LoadEquipmentData(tempDir.resolve("equipment.csv")).loadEquipmentManager();
+                new LoadEquipmentData(tempDir.resolve("equipment.csv")).loadEquipmentCSV();
         assertEquals("Rescue net", persistedAfterAdd.searchEquipment("E-0001").getName());
 
         assertEquals(equipment, equipmentManager.removeEquipment(equipment.getEquipmentId(), teamManager));
         assertTrue(team.getEquipment().isEmpty());
         assertThrows(EquipmentNotFoundException.class, () -> equipmentManager.searchEquipment(equipment.getEquipmentId()));
         assertTrue(new LoadEquipmentData(tempDir.resolve("equipment.csv"))
-                .loadEquipmentManager().getAllEquipment().isEmpty());
+                .loadEquipmentCSV().getAllEquipment().isEmpty());
     }
 
     @Test

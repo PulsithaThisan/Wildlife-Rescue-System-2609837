@@ -1,13 +1,12 @@
 package wildliferescue.io;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -15,7 +14,6 @@ import org.junit.jupiter.api.io.TempDir;
 import wildliferescue.exception.TeamLoadingException;
 import wildliferescue.model.Equipment;
 import wildliferescue.model.RescueTeam;
-import wildliferescue.model.TeamMember;
 import wildliferescue.model.enums.AnimalType;
 import wildliferescue.model.enums.EquipmentType;
 import wildliferescue.model.enums.TeamStatus;
@@ -110,7 +108,7 @@ class LoadTeamDataTest {
         String content = HEADER + System.lineSeparator()
                 + String.join(System.lineSeparator(), rows) + System.lineSeparator();
         Files.writeString(csvFile, content);
-        return new LoadTeamData(csvFile).LoadTeamData(memberManager, equipmentManager);
+        return new LoadTeamData(csvFile).loadTeamCSV(memberManager, equipmentManager);
     }
 
     private void assertRejected(int field, String value) throws Exception {
