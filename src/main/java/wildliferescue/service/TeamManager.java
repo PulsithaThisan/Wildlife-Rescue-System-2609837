@@ -9,8 +9,10 @@ import java.util.Map;
 import java.util.Set;
 
 import wildliferescue.exception.InvalidTeamInformationException;
+import wildliferescue.exception.SaveTeamException;
 import wildliferescue.exception.TeamNotFoundException;
 import wildliferescue.exception.UnableToRemoveTeamException;
+import wildliferescue.io.SaveTeamData;
 import wildliferescue.model.Equipment;
 import wildliferescue.model.RescueTeam;
 import wildliferescue.model.TeamMember;
@@ -22,22 +24,25 @@ public class TeamManager {
     //Defining the varaibles to its initial state
     private final Map <String, RescueTeam> teams;
     private final IdGenerator id;
+    private final SaveTeamData saveTeamData;
 
     //No parameter constructor is made, used if no previous teams have been registered
     public TeamManager () {
         this.teams = new HashMap <>();
         this.id = new IdGenerator("TEAM", 0);
+        saveTeamData = new SaveTeamData();
     }
 
     //Parameter constructor is made, used if previously teams have been registered
     public TeamManager (Map <String, RescueTeam> teams, int value) {
         this.teams = teams;
         this.id = new IdGenerator("TEAM", value);
+        saveTeamData = new SaveTeamData();
     }
 
     //This method registers a team into the Map
     public RescueTeam registerTeam (List<TeamMember> members, Set<AnimalType> animalCategories, Set<String> skills, 
-                        Set<Equipment> equipment, int maxNoSimulIncidents) throws InvalidTeamInformationException {
+                        Set<Equipment> equipment, int maxNoSimulIncidents) throws InvalidTeamInformationException, SaveTeamException {
         //Created a array list to store all the applicable errors
         ArrayList <String> errors = new ArrayList<>();
 
@@ -78,6 +83,9 @@ public class TeamManager {
         //Create a new team object and save the value within the Map
         RescueTeam registerdTeam = new RescueTeam(ID, members, animalCategories, cleanSkills, equipment, maxNoSimulIncidents);
         teams.put(ID, registerdTeam);
+
+        //Save the teams to the CSV file
+        saveTeamData.saveTeams(getAllTeams());
 
         //Return the registered team
         return registerdTeam;
@@ -120,7 +128,7 @@ public class TeamManager {
     }
 
     //This method will remove a given team from the registered teams
-    public synchronized RescueTeam removeTeam (String teamID) throws TeamNotFoundException, UnableToRemoveTeamException {
+    public synchronized RescueTeam removeTeam (String teamID) throws TeamNotFoundException, UnableToRemoveTeamException, SaveTeamException {
         RescueTeam team = searchTeam(teamID);
 
         //Checks if the team has any pending assignments
@@ -131,6 +139,9 @@ public class TeamManager {
 
         //Remove team from the saved list of teams
         teams.remove(team.getTeamID());
+
+        //Save the teams to the CSV file
+        saveTeamData.saveTeams(getAllTeams());
         return team;
     }
 }
