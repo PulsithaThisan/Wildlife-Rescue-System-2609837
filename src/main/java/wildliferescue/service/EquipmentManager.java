@@ -8,7 +8,9 @@ import java.util.Map;
 
 import wildliferescue.exception.EquipmentNotFoundException;
 import wildliferescue.exception.InvalidEquipmentInformationException;
+import wildliferescue.exception.SaveEquipmentException;
 import wildliferescue.exception.UnableToEditTeamException;
+import wildliferescue.io.SaveEquipmentData;
 import wildliferescue.model.Equipment;
 import wildliferescue.model.RescueTeam;
 import wildliferescue.model.enums.EquipmentType;
@@ -18,21 +20,24 @@ public class EquipmentManager {
     //Initializing the varaibles
     private final Map<String, Equipment> equipments;
     private final IdGenerator id;
+    private final SaveEquipmentData saveEquipmentData;
 
     //This constructor is used if no equipments are previously added
     public EquipmentManager () {
         equipments = new HashMap<>();
         this.id = new IdGenerator("E", 0);
+        saveEquipmentData = new SaveEquipmentData();
     }
 
     //This constructor is used if equipments are previously added
     public EquipmentManager (Map<String, Equipment> equipments, int value) {
         this.equipments = equipments;
         this.id = new IdGenerator("E", value);
+        saveEquipmentData = new SaveEquipmentData();
     }
 
     //This method will allow the user to add an equipment
-    public Equipment addEquipment (String name, String model, EquipmentType type) throws InvalidEquipmentInformationException{
+    public Equipment addEquipment (String name, String model, EquipmentType type) throws InvalidEquipmentInformationException, SaveEquipmentException{
         //This array list stores all the errors
         ArrayList<String> errors = new ArrayList<>();
 
@@ -58,6 +63,9 @@ public class EquipmentManager {
 
         //Add the equipment to the map and return the newly added equipment
         equipments.put(ID, equipment);
+
+        //Save equipments to the CSV file
+        saveEquipmentData.saveEquipment(getAllEquipment().values());
         return equipment;
     }
 
@@ -84,7 +92,7 @@ public class EquipmentManager {
     }
 
     //This method will allow the user to remove an equipment from the equipment list
-    public synchronized Equipment removeEquipment (String equipmentID, TeamManager teamManager) throws UnableToEditTeamException, EquipmentNotFoundException{
+    public synchronized Equipment removeEquipment (String equipmentID, TeamManager teamManager) throws UnableToEditTeamException, EquipmentNotFoundException, SaveEquipmentException{
         //Search for a valid equipment id
         Equipment equipment = searchEquipment(equipmentID);
 
@@ -98,6 +106,9 @@ public class EquipmentManager {
 
         //Remove the equipment from the registered list 
         equipments.remove(equipment.getEquipmentId());
+
+        //Save equipments to the CSV file
+        saveEquipmentData.saveEquipment(getAllEquipment().values());
         return equipment;
     }
 
