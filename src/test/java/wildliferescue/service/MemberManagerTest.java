@@ -25,8 +25,8 @@ class MemberManagerTest {
         RescueTeam team = teamManager.registerTeam(List.of(member, teammate), Set.of(AnimalType.BIRD),
                 Set.of("capture"), Set.of(), 1);
 
-        assertEquals("STAFF-M-0001", member.getStaffID());
-        assertEquals(member, manager.searchMember(" staff-m-0001 "));
+        assertEquals("SM-0001", member.getStaffID());
+        assertEquals(member, manager.searchMember(" sm-0001 "));
         assertEquals("Alex New", manager.editMember(member.getStaffID(), "Alex New", 1).getName());
         assertEquals("New Role", manager.editMember(member.getStaffID(), "New Role", 4).getRole());
         assertThrows(UnableToEditMemberException.class,

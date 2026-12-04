@@ -2,7 +2,6 @@ package wildliferescue.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
 import org.junit.jupiter.api.Test;
 
 import wildliferescue.exception.CoordinatorNotFoundException;
@@ -19,8 +18,8 @@ class CoordinatorManagerTest {
         RescueCoordinator active = manager.addCoordinator(" Alex Smith ", "0712345678", "alex@example.com");
         RescueCoordinator other = manager.addCoordinator("Sam Jones", "0712345677", "sam@example.com");
 
-        assertEquals("STAFF-C-0001", active.getStaffID());
-        assertEquals(active, manager.searchRescueCoordinator(" staff-c-0001 "));
+        assertEquals("SC-0001", active.getStaffID());
+        assertEquals(active, manager.searchRescueCoordinator(" sc-0001 "));
         assertThrows(UnsupportedOperationException.class, () -> manager.getAllCoordinators().clear());
         assertEquals("Avery Smith", manager.editCoordinator(other.getStaffID(), "Avery Smith", 1).getName());
         assertEquals("avery@example.com", manager.editCoordinator(other.getStaffID(), "avery@example.com", 3).getEmail());
