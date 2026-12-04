@@ -8,8 +8,10 @@ import java.util.Map;
 
 import wildliferescue.exception.InvalidMemberInformationException;
 import wildliferescue.exception.MemberNotFoundException;
+import wildliferescue.exception.SaveMemberException;
 import wildliferescue.exception.UnableToEditMemberException;
 import wildliferescue.exception.UnableToEditTeamException;
+import wildliferescue.io.SaveMemberData;
 import wildliferescue.model.RescueTeam;
 import wildliferescue.model.TeamMember;
 
@@ -18,21 +20,24 @@ public class MemberManager {
     //Initializing the varaibles
     private final Map<String, TeamMember> members;
     private final IdGenerator id;
+    private final SaveMemberData saveMemberData;
 
     //This will act as a constructor for member manager if no records are added previously
     public MemberManager () {
         members = new HashMap<>();
         this.id = new IdGenerator ("SM", 0);
+        saveMemberData = new SaveMemberData();
     }
 
     //This will act as a constructor for member manager when there are previous records
     public MemberManager (Map<String, TeamMember> members, int val) {
         this.members = members;
         this.id = new IdGenerator ("SM", val);
+        saveMemberData = new SaveMemberData();
     }
 
     //This method will allow users to add members into the system
-    public TeamMember addMember (String name, String phone, String email, String role) throws InvalidMemberInformationException {
+    public TeamMember addMember (String name, String phone, String email, String role) throws InvalidMemberInformationException, SaveMemberException {
         ArrayList <String> errors = new ArrayList<>();
 
         name = name.trim();
@@ -65,6 +70,9 @@ public class MemberManager {
         TeamMember member = new TeamMember(name, phone, email, ID, role);
         members.put(ID, member);
 
+        //Save member data to the CSV file
+        saveMemberData.saveMember(getAllMembers().values());
+
         return member;
     }
 
@@ -91,7 +99,7 @@ public class MemberManager {
     }
 
     //This method will allow the user to remove a member from the member list
-    public synchronized TeamMember removeMember (String memberID, TeamManager teamManager) throws MemberNotFoundException, UnableToEditTeamException {
+    public synchronized TeamMember removeMember (String memberID, TeamManager teamManager) throws MemberNotFoundException, UnableToEditTeamException, SaveMemberException {
         //Check if the member is registered
         TeamMember member = searchMember(memberID);
 
@@ -105,11 +113,14 @@ public class MemberManager {
 
         //Remove the member from the registered list 
         members.remove(member.getStaffID());
+        
+        //Save member data to the CSV file
+        saveMemberData.saveMember(getAllMembers().values());
         return member;
     } 
 
     //This method will allow the user to edit the member details
-    public TeamMember editMember (String memberID, String value, int attribute) throws MemberNotFoundException, UnableToEditMemberException{
+    public TeamMember editMember (String memberID, String value, int attribute) throws MemberNotFoundException, UnableToEditMemberException, SaveMemberException{
         //Search for the team member 
         TeamMember member = searchMember(memberID);
 
@@ -139,6 +150,9 @@ public class MemberManager {
             case 3 -> member.setEmail(value);
             case 4 -> member.setRole(value);
         }
+
+        //Save member data to the CSV file
+        saveMemberData.saveMember(getAllMembers().values());
 
         return member;
     }
