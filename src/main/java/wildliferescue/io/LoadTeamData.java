@@ -170,7 +170,8 @@ public class LoadTeamData {
                 }
 
                 //Create the team object and add it to the map
-                RescueTeam team = new RescueTeam(id, memberObjList, animalCategorSet, cleanSkills, equipmentListObj, maxidNum, acitveIncidentList, formatStatus);
+                RescueTeam team = new RescueTeam(id, memberObjList, animalCategorSet, cleanSkills, equipmentListObj,
+                        formatMaxSimul, acitveIncidentList, formatStatus);
                 teams.put(id, team);
                 maxidNum = Math.max(maxidNum, Integer.parseInt(id.substring(5)));
             }
