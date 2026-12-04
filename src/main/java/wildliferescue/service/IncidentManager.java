@@ -2,7 +2,6 @@ package wildliferescue.service;
 
 //Importing relavent codes and libraries
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -102,7 +101,7 @@ public class IncidentManager {
     }
 
     //This method will allow the user to get all the incidents
-    public Map<String, RescueIncident> getAllIncidents () { return Collections.unmodifiableMap(incidents); }
+    public List<RescueIncident> getAllIncidents () { return List.copyOf(incidents.values()); }
 
     //This method will allow the user to search a icnident from the incident list
     public RescueIncident searchIncident (String searchIncidentID) throws IncidentNotFoundException, InvalidIncidentInformationException {
