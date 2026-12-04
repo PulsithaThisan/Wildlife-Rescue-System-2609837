@@ -3,6 +3,7 @@ package wildliferescue.io;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -23,14 +24,23 @@ import wildliferescue.service.TeamManager;
 
 public class LoadIncidentData {
 
+    private final Path path;
+
+    public LoadIncidentData() {
+        this(Path.of("urban_wildlife_rescue_system/data/incidents.csv"));
+    }
+
+    LoadIncidentData(Path path) {
+        this.path = path;
+    }
+
     public IncidentManager loadIncidentData (TeamManager teamManager) throws IOException, IncidentLoadingException {
         //Initialize the path, buffered reader and max id
-        String path = "urban_wildlife_rescue_system/data/incidents.csv";
         Map<String, RescueIncident> incidents = new ConcurrentHashMap<>();
         int maxidNum = 0;
 
         //If there are records read the data and create a equipment manager with the exisiting equipments
-        try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(path.toFile()))) {
             //Skip the header row
             br.readLine(); 
 

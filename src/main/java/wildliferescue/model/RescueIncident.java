@@ -60,7 +60,7 @@ public final class RescueIncident {
         this.risk = risk;
         this.noOfAnimals = noOfAnimals;
         this.isImmediateDanger = isImmediateDanger;
-        this.requirements = requirements;
+        this.requirements = (requirements == null) ? new HashSet<>() : new HashSet<>(requirements);
         this.reporter = reporter;
         this.status = status;    
         this.assignedTeamID = assignedTeamID;
