@@ -39,7 +39,7 @@ public class LoadIncidentData {
         Map<String, RescueIncident> incidents = new ConcurrentHashMap<>();
         int maxidNum = 0;
 
-        //If there are records read the data and create a equipment manager with the exisiting equipments
+        //If there are records read the data and create a incident manager with the exisiting incident
         try (BufferedReader br = new BufferedReader(new FileReader(path.toFile()))) {
             //Skip the header row
             br.readLine(); 
