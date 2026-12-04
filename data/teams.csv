@@ -1,0 +1,4 @@
+id,members,animalCategories,skills,equipment,activeIncidentIds,status,maxIncidents
+TEAM-0001,SM-0001;SM-0002;SM-0003;SM-0004,MAMMAL;REPTILE,climbing;handling,E-0001;E-0003,I-0002,ASSIGNED,3
+TEAM-0002,SM-0005;SM-0006;SM-0007,BIRD;MAMMAL,climbing;handling,E-0002;E-0004,I-0004,ASSIGNED,2
+TEAM-0003,SM-0008,REPTILE,handling,,,AVAILABLE,1
