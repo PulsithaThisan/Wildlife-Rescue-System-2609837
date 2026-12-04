@@ -9,16 +9,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import wildliferescue.exception.IncidentCompleteException;
+import wildliferescue.exception.IncidentNotFoundException;
+import wildliferescue.exception.InvalidIncidentInformationException;
 import wildliferescue.exception.InvalidTeamInformationException;
 import wildliferescue.exception.SaveTeamException;
 import wildliferescue.exception.TeamNotFoundException;
 import wildliferescue.exception.UnableToRemoveTeamException;
 import wildliferescue.io.SaveTeamData;
 import wildliferescue.model.Equipment;
+import wildliferescue.model.RescueIncident;
 import wildliferescue.model.RescueTeam;
 import wildliferescue.model.TeamMember;
 import wildliferescue.model.enums.AnimalType;
 import wildliferescue.model.enums.EquipmentType;
+import wildliferescue.model.enums.IncidentStatus;
 
 public class TeamManager {
     
@@ -150,5 +155,24 @@ public class TeamManager {
         //Save the teams to the CSV file
         saveTeamData.saveTeams(getAllTeams());
         return team;
+    }
+
+    //This method will allow the rescue team to mark an incident as completed
+    public synchronized RescueIncident markIncidentComplete (String incidentID, IncidentManager incidentManager, String currentTeam) 
+                        throws IncidentNotFoundException, InvalidIncidentInformationException, TeamNotFoundException, IncidentCompleteException {
+        //Search for the incident
+        RescueIncident incident = incidentManager.searchIncident(incidentID);
+
+        //Check if the incident is in the current team
+        RescueTeam team = searchTeam(currentTeam);
+        if (!team.getActiveIncidents().contains(incident.getIncidentID())) {
+            throw new IncidentCompleteException ("The given incident (%s) is not an active incident of the team %s"
+                        .formatted(incident.getIncidentID(), team.getTeamID()));
+        }
+        team.removeIncident(incident.getIncidentID());
+
+        //Mark the incident status as complete
+        incident.setStatus(IncidentStatus.COMPLETED);
+        return incident;
     }
 }
