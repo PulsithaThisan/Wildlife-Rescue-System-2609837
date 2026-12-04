@@ -7,8 +7,10 @@ import java.util.Map;
 
 import wildliferescue.exception.CoordinatorNotFoundException;
 import wildliferescue.exception.InvalidCoordinatorInformationException;
+import wildliferescue.exception.SaveCoordinatorException;
 import wildliferescue.exception.UnableToEditCoordinatorException;
 import wildliferescue.exception.UnableToRemoveCoordinatorException;
+import wildliferescue.io.SaveCoordinatorData;
 import wildliferescue.model.RescueCoordinator;
 
 public class CoordinatorManager {
@@ -16,21 +18,24 @@ public class CoordinatorManager {
     //Initializing the varaibles
     private final Map<String, RescueCoordinator> coordinators;
     private final IdGenerator id;
+    private final SaveCoordinatorData saveCoordinatorData;
 
     //This will act as a constructor for coordinator manager if no records are added previously
     public CoordinatorManager () {
         coordinators = new HashMap<>();
         this.id = new IdGenerator ("SC", 0);
+        saveCoordinatorData = new SaveCoordinatorData();
     }
 
     //This will act as a constructor for coordinator manager if records are added previously
     public CoordinatorManager (Map<String, RescueCoordinator> coordinators, int value) {
         this.coordinators = coordinators;
         this.id = new IdGenerator ("SC", value);
+        saveCoordinatorData = new SaveCoordinatorData();
     }
 
     //This method will allow users to add coordinator into the system
-    public RescueCoordinator addCoordinator (String name, String phone, String email) throws InvalidCoordinatorInformationException {
+    public RescueCoordinator addCoordinator (String name, String phone, String email) throws InvalidCoordinatorInformationException, SaveCoordinatorException {
         ArrayList <String> errors = new ArrayList<>();
 
         name = name.trim();
@@ -59,6 +64,9 @@ public class CoordinatorManager {
         RescueCoordinator coordinator = new RescueCoordinator(name, phone, email, ID);
         coordinators.put(ID, coordinator);
 
+        //Save the newly added coordinator
+        saveCoordinatorData.saveCoordinator(getAllCoordinators().values());
+
         return coordinator;
     }
 
@@ -85,7 +93,7 @@ public class CoordinatorManager {
     }
 
     //This method will allow the user to edit the coordinator details
-    public RescueCoordinator editCoordinator (String coordinatorID, String value, int attribute) throws CoordinatorNotFoundException, UnableToEditCoordinatorException{
+    public RescueCoordinator editCoordinator (String coordinatorID, String value, int attribute) throws CoordinatorNotFoundException, UnableToEditCoordinatorException, SaveCoordinatorException{
         //Search for the team coordinator 
         RescueCoordinator coordinator = searchRescueCoordinator(coordinatorID);
 
@@ -115,11 +123,14 @@ public class CoordinatorManager {
             case 3 -> coordinator.setEmail(value);
         }
 
+        //Save the newly added coordinator
+        saveCoordinatorData.saveCoordinator(getAllCoordinators().values());
+        
         return coordinator;
     }
 
     //This method will allow the user to remove a coordinator from the coordinator list
-    public RescueCoordinator removeCoordinator (String coordinatorID, String currentCoordinatorID) throws CoordinatorNotFoundException, UnableToRemoveCoordinatorException {
+    public RescueCoordinator removeCoordinator (String coordinatorID, String currentCoordinatorID) throws CoordinatorNotFoundException, UnableToRemoveCoordinatorException, SaveCoordinatorException {
         //Check if the coordinator is registered
         RescueCoordinator coordinator = searchRescueCoordinator(coordinatorID);
 
@@ -130,6 +141,9 @@ public class CoordinatorManager {
 
         //Remove the coordinator from the registered list 
         coordinators.remove(coordinator.getStaffID());
+
+        //Save the newly added coordinator
+        saveCoordinatorData.saveCoordinator(getAllCoordinators().values());
         return coordinator;
     } 
 
