@@ -27,7 +27,7 @@ public class LoadIncidentData {
     private final Path path;
 
     public LoadIncidentData() {
-        this(Path.of("urban_wildlife_rescue_system/data/incidents.csv"));
+        this(Path.of("data/incidents.csv"));
     }
 
     LoadIncidentData(Path path) {

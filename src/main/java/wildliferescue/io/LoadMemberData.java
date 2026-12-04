@@ -17,7 +17,7 @@ public class LoadMemberData {
     private final Path path;
 
     public LoadMemberData() {
-        this(Path.of("urban_wildlife_rescue_system/data/members.csv"));
+        this(Path.of("data/members.csv"));
     }
 
     LoadMemberData(Path path) {

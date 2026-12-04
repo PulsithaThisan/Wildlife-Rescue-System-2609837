@@ -18,7 +18,7 @@ public class LoadEquipmentData {
     private final Path path;
 
     public LoadEquipmentData() {
-        this(Path.of("urban_wildlife_rescue_system/data/equipment.csv"));
+        this(Path.of("data/equipment.csv"));
     }
 
     LoadEquipmentData(Path path) {
