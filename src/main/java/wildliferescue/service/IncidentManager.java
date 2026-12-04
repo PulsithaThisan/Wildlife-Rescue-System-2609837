@@ -11,11 +11,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import wildliferescue.exception.IncidentNotFoundException;
 import wildliferescue.exception.InvalidIncidentInformationException;
 import wildliferescue.exception.MissingLocationException;
+import wildliferescue.exception.SaveIncidentException;
 import wildliferescue.exception.TeamMatchException;
 import wildliferescue.exception.TeamNotFoundException;
 import wildliferescue.exception.TeamUnavailableException;
 import wildliferescue.exception.UnableToCalculatePriorityException;
 import wildliferescue.exception.UnableToCategorizePriorityException;
+import wildliferescue.io.SaveIncidentData;
 import wildliferescue.model.Reporter;
 import wildliferescue.model.RescueIncident;
 import wildliferescue.model.RescueTeam;
@@ -32,6 +34,7 @@ public class IncidentManager {
     private final IdGenerator id;
     private final PriorityClassifier classifier;
     private final TeamManager teamManager;
+    private final SaveIncidentData saveIncidentData;
     
     //Use this constructor if there are no previosuly stored incidents
     public IncidentManager (TeamManager teamManager) {
@@ -39,6 +42,7 @@ public class IncidentManager {
         this.id = new IdGenerator("I",0);
         this.classifier = new PriorityClassifier();
         this.teamManager = teamManager;
+        saveIncidentData = new SaveIncidentData();
     }
 
     //Use this constructor if there are previosuly stored incidents
@@ -47,13 +51,14 @@ public class IncidentManager {
         this.id = new IdGenerator("I",value);
         this.classifier = new PriorityClassifier();
         this.teamManager = teamManager;
+        saveIncidentData = new SaveIncidentData();
     }
 
     //This method will allow the users to report an incident
     public RescueIncident reportIncident (AnimalType animal, AnimalCondition condition, String location, RiskLevel risk,
             int noOfAnimals, boolean isImmediateDanger, Set<EquipmentType> requirements, 
             Reporter reporter) throws MissingLocationException,InvalidIncidentInformationException, 
-            UnableToCalculatePriorityException, UnableToCategorizePriorityException {
+            UnableToCalculatePriorityException, UnableToCategorizePriorityException, SaveIncidentException {
 
             //Check if the entered values are valid
             ArrayList<String> errors = new ArrayList<>();
@@ -97,6 +102,9 @@ public class IncidentManager {
 
             //Add the incident to the incident map
             incidents.put(ID, incident);
+
+            //Save the newly added record to the CSV file
+            saveIncidentData.saveIncidents(getAllIncidents());
             return incident;
     }
 
@@ -150,7 +158,7 @@ public class IncidentManager {
     //This method will allow the user to assign an incident to a given team
     public synchronized RescueTeam assignIncident (List<RescueTeam> teams, String teamID, String incidentID) 
         throws IncidentNotFoundException, InvalidIncidentInformationException, 
-            TeamNotFoundException, TeamMatchException, TeamUnavailableException {
+            TeamNotFoundException, TeamMatchException, TeamUnavailableException, SaveIncidentException {
         //Obtain the incident using incident search
         RescueIncident assignIncident = searchIncident(incidentID);
 
@@ -175,6 +183,9 @@ public class IncidentManager {
         //Update the incident status and add assigned team id into the incident
         assignIncident.setStatus(IncidentStatus.ASSIGNED);
         assignIncident.setTeamAssigned(selectedTeam.getTeamID());
+
+        //Save the edited record to the CSV file
+        saveIncidentData.saveIncidents(getAllIncidents());
         return selectedTeam;
     }
 }
