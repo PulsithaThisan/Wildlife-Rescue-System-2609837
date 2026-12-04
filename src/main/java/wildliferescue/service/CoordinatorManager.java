@@ -23,6 +23,12 @@ public class CoordinatorManager {
         this.id = new IdGenerator ("SC", 0);
     }
 
+    //This will act as a constructor for coordinator manager if records are added previously
+    public CoordinatorManager (Map<String, RescueCoordinator> coordinators, int value) {
+        this.coordinators = coordinators;
+        this.id = new IdGenerator ("SC", value);
+    }
+
     //This method will allow users to add coordinator into the system
     public RescueCoordinator addCoordinator (String name, String phone, String email) throws InvalidCoordinatorInformationException {
         ArrayList <String> errors = new ArrayList<>();
