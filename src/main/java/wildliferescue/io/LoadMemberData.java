@@ -20,7 +20,7 @@ public class LoadMemberData {
         this(Path.of("data/members.csv"));
     }
 
-    LoadMemberData(Path path) {
+    public LoadMemberData(Path path) {
         this.path = path;
     }
 

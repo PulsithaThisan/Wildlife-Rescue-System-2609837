@@ -18,7 +18,7 @@ public class SaveCoordinatorData {
         this(Path.of("data/coordinators.csv"));
     }
 
-    SaveCoordinatorData(Path path) {
+    public SaveCoordinatorData(Path path) {
         this.path = path;
     }
 

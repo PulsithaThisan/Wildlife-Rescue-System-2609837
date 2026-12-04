@@ -18,7 +18,7 @@ public class SaveMemberData {
         this(Path.of("data/members.csv"));
     }
 
-    SaveMemberData(Path path) {
+    public SaveMemberData(Path path) {
         this.path = path;
     }
 

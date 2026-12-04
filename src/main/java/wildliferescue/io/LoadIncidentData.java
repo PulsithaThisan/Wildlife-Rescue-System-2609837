@@ -30,7 +30,7 @@ public class LoadIncidentData {
         this(Path.of("data/incidents.csv"));
     }
 
-    LoadIncidentData(Path path) {
+    public LoadIncidentData(Path path) {
         this.path = path;
     }
 

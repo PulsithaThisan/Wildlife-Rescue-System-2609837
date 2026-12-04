@@ -35,7 +35,7 @@ public class LoadTeamData {
         this(Path.of("data/teams.csv"));
     }
 
-    LoadTeamData(Path path) {
+    public LoadTeamData(Path path) {
         this.path = path;
     }
 

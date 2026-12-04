@@ -18,7 +18,7 @@ public class SaveEquipmentData {
         this(Path.of("data/equipment.csv"));
     }
 
-    SaveEquipmentData(Path path) {
+    public SaveEquipmentData(Path path) {
         this.path = path;
     }
 

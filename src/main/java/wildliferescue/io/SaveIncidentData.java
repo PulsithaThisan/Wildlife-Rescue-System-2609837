@@ -19,7 +19,7 @@ public class SaveIncidentData {
         this(Path.of("data/incidents.csv"));
     }
 
-    SaveIncidentData(Path path) {
+    public SaveIncidentData(Path path) {
         this.path = path;
     }
 
@@ -65,7 +65,7 @@ public class SaveIncidentData {
                 i.getCondition().name(),
                 i.getLocation(),
                 i.getRisk().name(),
-                String.valueOf((char) i.getNoOfAnimals()),
+                String.valueOf(i.getNoOfAnimals()),
                 String.valueOf(i.getImmediateDanger()),
                 requirements,
                 i.getStatus().name(),

@@ -20,7 +20,7 @@ public class LoadCoordinatorData {
         this(Path.of("data/coordinators.csv"));
     }
 
-    LoadCoordinatorData(Path path) {
+    public LoadCoordinatorData(Path path) {
         this.path = path;
     }
 
