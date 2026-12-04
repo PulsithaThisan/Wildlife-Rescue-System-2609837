@@ -141,15 +141,21 @@ class SaveDataTest {
     void reportsSaveFailuresForEveryDataType() {
         Path csvFile = tempDir.resolve("missing/data.csv");
 
-        assertThrows(SaveCoordinatorException.class,
+        SaveCoordinatorException coordinatorError = assertThrows(SaveCoordinatorException.class,
                 () -> new SaveCoordinatorData(csvFile).saveCoordinator(List.of()));
-        assertThrows(SaveMemberException.class,
+        SaveMemberException memberError = assertThrows(SaveMemberException.class,
                 () -> new SaveMemberData(csvFile).saveMember(List.of()));
-        assertThrows(SaveEquipmentException.class,
+        SaveEquipmentException equipmentError = assertThrows(SaveEquipmentException.class,
                 () -> new SaveEquipmentData(csvFile).saveEquipment(List.of()));
-        assertThrows(SaveTeamException.class,
+        SaveTeamException teamError = assertThrows(SaveTeamException.class,
                 () -> new SaveTeamData(csvFile).saveTeams(List.of()));
-        assertThrows(SaveIncidentException.class,
+        SaveIncidentException incidentError = assertThrows(SaveIncidentException.class,
                 () -> new SaveIncidentData(csvFile).saveIncidents(List.of()));
+
+        assertTrue(coordinatorError.getMessage().contains("cannot be saved"));
+        assertTrue(memberError.getMessage().contains("cannot be saved"));
+        assertTrue(equipmentError.getMessage().contains("cannot be saved"));
+        assertTrue(teamError.getMessage().contains("cannot be saved"));
+        assertTrue(incidentError.getMessage().contains("cannot be saved"));
     }
 }
