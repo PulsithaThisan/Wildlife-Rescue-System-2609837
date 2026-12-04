@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import wildliferescue.exception.IncidentLoadingException;
+import wildliferescue.exception.TeamNotFoundException;
 import wildliferescue.model.Reporter;
 import wildliferescue.model.RescueIncident;
 import wildliferescue.model.enums.AnimalCondition;
@@ -53,14 +54,14 @@ public class LoadIncidentData {
                 //Seperate each attribute
                 String id = fields[0].trim();
                 String animal = fields[1].trim().toUpperCase();
-                String condition = fields[2].trim();
+                String condition = fields[2].trim().toUpperCase();
                 String location = fields[3].trim();
-                String risk = fields[4].trim();
+                String risk = fields[4].trim().toUpperCase();
                 String noOfAnimals = fields[5].trim();
                 String isImmediateDanger = fields[6].trim();
                 String requirements = fields[7].trim();
-                String status = fields[8].trim();
-                String priorityLevel = fields[9].trim();
+                String status = fields[8].trim().toUpperCase();
+                String priorityLevel = fields[9].trim().toUpperCase();
                 String priorityScore = fields[10].trim();
                 String assignedTeamID = fields[11].trim();
                 String reporterName = fields[12].trim();
@@ -86,10 +87,36 @@ public class LoadIncidentData {
                 }
 
                 //Validate the string values which are strings
-                if (!isIDValid(id) || !isTeamValid(assignedTeamID) || isAlpha(reporterName) || isEmailValid(reporterEmail)
-                        || isPhoneValid(reporterPhone) || location.isBlank()) {
+                if (!isIDValid(id) || !isAlpha(reporterName) || !isEmailValid(reporterEmail)
+                        || !isPhoneValid(reporterPhone) || location.isBlank()) {
                     throw new IncidentLoadingException(
                         "Row %d contains invalid values".formatted(rowNum));
+                }
+
+                assignedTeamID = (assignedTeamID.isBlank()) ? null : assignedTeamID;
+                if (assignedTeamID != null && !isTeamValid(assignedTeamID)) {
+                    throw new IncidentLoadingException(
+                        "Row %d: invalid team ID '%s' (expected TEAM-0001 format)".formatted(rowNum, assignedTeamID));
+                }
+
+                //Check if the team exsist within the registered teams
+                if (assignedTeamID != null) {
+                    try {
+                        teamManager.searchTeam(assignedTeamID);
+                    } catch (TeamNotFoundException e) {
+                        throw new IncidentLoadingException(
+                            "Row %d: team %s does not exist".formatted(rowNum, assignedTeamID));
+                    }
+                }
+
+                //Check if the status and team id matches to valid states
+                if (formatStatus == IncidentStatus.PENDING_ASSIGNMENT && assignedTeamID != null) {
+                    throw new IncidentLoadingException(
+                        "Row %d: a pending incident cannot have a team".formatted(rowNum));
+                }
+                if (formatStatus != IncidentStatus.PENDING_ASSIGNMENT && assignedTeamID == null) {
+                    throw new IncidentLoadingException(
+                        "Row %d: a %s incident must have a team".formatted(rowNum, formatStatus));
                 }
 
                 //Validate the integer values
@@ -101,6 +128,20 @@ public class LoadIncidentData {
                 } catch (NumberFormatException e){
                     throw new IncidentLoadingException(
                         "Row %d contains invalid values".formatted(rowNum));
+                }
+
+                //Added validation checks to see if the numerical values are in range
+                if (formatNoOfAnimals < 1) {
+                    throw new IncidentLoadingException(
+                        "Row %d: number of animals must be at least 1 (found %d)".formatted(rowNum, formatNoOfAnimals));
+                }
+                if (formatPriorityScore < 0 || formatPriorityScore > 100) {
+                    throw new IncidentLoadingException(
+                        "Row %d: priority score must be 0-100 (found %d)".formatted(rowNum, formatPriorityScore));
+                }
+                if (expectedLevel(formatPriorityScore) != formatLevel) {
+                    throw new IncidentLoadingException(
+                        "Row %d: priority level %s doesn't match score %d".formatted(rowNum, formatLevel, formatPriorityScore));
                 }
 
                 //Validate boolean values
@@ -120,9 +161,9 @@ public class LoadIncidentData {
                     formattedRequirements = new HashSet<>();
                     String [] splitRequirements = requirements.split(";");
                     for (String currentRequirement : splitRequirements) {
-                        EquipmentType formatRequirement = null;
+                        EquipmentType formatRequirement;
                         try {
-                            formatRequirement = EquipmentType.valueOf(currentRequirement);
+                            formatRequirement = EquipmentType.valueOf(currentRequirement.trim().toUpperCase());
                             formattedRequirements.add(formatRequirement);
                         } catch (IllegalArgumentException | NullPointerException e) {
                             throw new IncidentLoadingException(
@@ -136,6 +177,12 @@ public class LoadIncidentData {
                 RescueIncident incident = new RescueIncident(id, formatAnimal, formatCondition, location, formatRisk, formatNoOfAnimals, 
                                             formatImmediateDanger, formattedRequirements, reporter, formatStatus, formatPriorityScore,
                                             formatLevel, assignedTeamID);
+
+                //Check if it is a duplicate ID
+                if (incidents.containsKey(id)) {
+                    throw new IncidentLoadingException(
+                        "Row %d: member %s is a duplicate ID".formatted(rowNum, id));
+                }
 
                 //Add the records to the incident map
                 incidents.put(id, incident);
@@ -173,10 +220,19 @@ public class LoadIncidentData {
         return text.matches("[a-zA-Z\\s]+");
     }
 
+    //Helper method to validate boolean values and parse them
     private boolean parseStrictBoolean(String value) {
         if ("true".equalsIgnoreCase(value)) { return true; }
         if ("false".equalsIgnoreCase(value)) { return false; }
         throw new IllegalArgumentException();
+    }
+
+    //Helper method which gives the level that a score should have
+    private PriorityLevel expectedLevel (int score) {
+        if (score >= 75) { return PriorityLevel.CRITICAL; }
+        if (score >= 50) { return PriorityLevel.HIGH; }
+        if (score >= 25) { return PriorityLevel.MEDIUM; }
+        return PriorityLevel.LOW;
     }
 
 }
