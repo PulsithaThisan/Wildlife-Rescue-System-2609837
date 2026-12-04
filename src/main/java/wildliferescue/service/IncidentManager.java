@@ -42,6 +42,14 @@ public class IncidentManager {
         this.teamManager = teamManager;
     }
 
+    //Use this constructor if there are previosuly stored incidents
+    public IncidentManager (TeamManager teamManager, Map<String, RescueIncident> incidentManager, int value) {
+        incidents = incidentManager;
+        this.id = new IdGenerator("I",value);
+        this.classifier = new PriorityClassifier();
+        this.teamManager = teamManager;
+    }
+
     //This method will allow the users to report an incident
     public RescueIncident reportIncident (AnimalType animal, AnimalCondition condition, String location, RiskLevel risk,
             int noOfAnimals, boolean isImmediateDanger, Set<EquipmentType> requirements, 
