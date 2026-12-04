@@ -2,7 +2,6 @@ package wildliferescue.service;
 
 //Importing relavent packages and other codes
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -85,7 +84,7 @@ public class TeamManager {
     }
 
     //This method will provide a Map of all the registered teams
-    public Map<String, RescueTeam> getAllTeams () { return Collections.unmodifiableMap(teams); }
+    public List<RescueTeam> getAllTeams () { return List.copyOf(teams.values()); }
 
     //This method will return all the available teams
     public List <RescueTeam> getAvailableTeams () {

@@ -89,7 +89,7 @@ public class EquipmentManager {
         Equipment equipment = searchEquipment(equipmentID);
 
         //Check if the selected equipment is within a team if so remove it from the team
-        for (RescueTeam current : teamManager.getAllTeams().values()) {
+        for (RescueTeam current : teamManager.getAllTeams()) {
             if (current.findEquipment(equipment) != null) {
                 current.removeEquipment(equipment);
                 break;

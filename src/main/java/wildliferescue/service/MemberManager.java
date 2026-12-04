@@ -96,7 +96,7 @@ public class MemberManager {
         TeamMember member = searchMember(memberID);
 
         //Check if the selected member is within a rescue team and if so remove the member
-        for (RescueTeam current : teamManager.getAllTeams().values()) {
+        for (RescueTeam current : teamManager.getAllTeams()) {
             if (current.findMember(member) != null) {
                 current.removeMember(member);
                 break;
