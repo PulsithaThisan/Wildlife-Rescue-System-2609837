@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+import wildliferescue.exception.IncidentCancelException;
 import wildliferescue.exception.IncidentNotFoundException;
 import wildliferescue.exception.InvalidIncidentInformationException;
 import wildliferescue.exception.MissingLocationException;
@@ -193,5 +194,30 @@ public class IncidentManager {
         //Save the edited record to the CSV file
         saveIncidentData.saveIncidents(getAllIncidents());
         return selectedTeam;
+    }
+
+    //This method will allow the coordinator to cancel an incident
+    public synchronized RescueIncident cancelIncident (String incidentID) throws IncidentNotFoundException, InvalidIncidentInformationException, IncidentCancelException{
+        //Search for the incident
+        RescueIncident incident = searchIncident(incidentID);
+
+        //Set an incident to cancel state only if it can be canceled
+        if (incident.getStatus() == IncidentStatus.CANCELED || incident.getStatus() == IncidentStatus.COMPLETED) {
+            throw new IncidentCancelException ("Incident (%s) can not be canceled".formatted(incident.getIncidentID()));
+        }
+
+        //Remove the incident from active incidents within a team if assigned
+        if (incident.getStatus() == IncidentStatus.ASSIGNED) {
+            for (RescueTeam i : teamManager.getAllTeams()) {
+                if (i.getActiveIncidents().contains(incident.getIncidentID())) {
+                    i.removeIncident(incidentID);
+                    break;
+                }
+            }
+        }
+
+        //Mark the incident as canceled in incidents
+        incident.setStatus(IncidentStatus.CANCELED);
+        return incident;
     }
 }
