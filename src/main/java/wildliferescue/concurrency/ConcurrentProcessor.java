@@ -2,7 +2,9 @@ package wildliferescue.concurrency;
 
 //Importing the relavent codes and libraries
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -10,8 +12,11 @@ import java.util.concurrent.Future;
 
 import wildliferescue.exception.SaveIncidentException;
 import wildliferescue.model.RescueIncident;
+import wildliferescue.model.RescueTeam;
 import wildliferescue.service.IncidentManager;
 import wildliferescue.service.PriorityClassifier;
+import wildliferescue.service.TeamManager;
+import wildliferescue.service.TeamMatcher;
 
 public class ConcurrentProcessor {
 
@@ -21,11 +26,16 @@ public class ConcurrentProcessor {
     //Defining the variables
     private final IncidentManager incidentManager;
     private final PriorityClassifier priorityClassifier;
+    private final TeamMatcher teamMatcher;
+    @SuppressWarnings("unused")
+    private final TeamManager teamManager;
 
     //Constructor for the processor
-    public ConcurrentProcessor(IncidentManager incidentManager) {
+    public ConcurrentProcessor(IncidentManager incidentManager, TeamManager teamManager) {
         this.incidentManager = incidentManager;
         this.priorityClassifier = new PriorityClassifier();
+        this.teamManager = teamManager;
+        this.teamMatcher = new TeamMatcher(incidentManager,teamManager);
     }
 
     //This method processes a batch of incoming reports at the same time
@@ -70,7 +80,7 @@ public class ConcurrentProcessor {
         List<PriorityResult> results = new ArrayList<>();
 
         try {
-            //Submit one classify request and add it to the futures list
+            //Submit all the classify request and add it to the futures list
             for (RescueIncident incident : pending) {
                 futures.add(pool.submit(new PriorityTask(priorityClassifier, incident)));
             }
@@ -95,5 +105,37 @@ public class ConcurrentProcessor {
         }
 
         return results;
+    }
+
+    //This method processes a batch of team searches at the same time
+    public Map<String, List<RescueTeam>> findTeams () throws InterruptedException {
+        //Create a pool of fixed number of threads
+        ExecutorService pool = Executors.newFixedThreadPool(THREADS);
+        List<Future<List<RescueTeam>>> futures = new ArrayList<>();
+        List<RescueIncident> pending = incidentManager.getAllPendingIncidents();
+        Map<String, List<RescueTeam>> searchResults = new LinkedHashMap<>();
+
+        try {
+            //Submit all the search request and all it to the futures list
+            for (RescueIncident incident : pending) {
+                futures.add(pool.submit(new MatchTask(teamMatcher, incident)));
+            }
+
+            //Collect the results in the order they were submitted
+            for (int i = 0; i < futures.size(); i++) {
+                try {
+                    //get() waits until this task has finished
+                    searchResults.put(pending.get(i).getIncidentID(), futures.get(i).get());
+                } catch (ExecutionException e) {
+                    //The task threw an exception, unwrap it to show the real message
+                    //One bad report does not stop the other reports
+                    System.out.println("Team searching failed for %s: %s".formatted(pending.get(i).getIncidentID(), e.getCause().getMessage()));
+                }
+            }
+        } finally {
+            pool.shutdown();
+        }
+
+        return searchResults;
     }
 }
