@@ -7,9 +7,11 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import wildliferescue.io.LoadIncidentData;
 import wildliferescue.model.Reporter;
 import wildliferescue.model.RescueIncident;
 import wildliferescue.model.enums.AnimalCondition;
@@ -20,16 +22,19 @@ import wildliferescue.model.enums.RiskLevel;
 import wildliferescue.service.IncidentManager;
 import wildliferescue.service.PriorityClassifier;
 import wildliferescue.service.TeamManager;
-import wildliferescue.io.LoadIncidentData;
 
 class ConcurrentProcessorTest {
 
     @TempDir
     Path tempDir;
 
-    private IncidentManager incidentManager() {
-        return new IncidentManager(new TeamManager(tempDir.resolve("teams.csv")),
-                tempDir.resolve("incidents.csv"));
+    private TeamManager teamManager;
+    private IncidentManager incidentManager;
+
+    @BeforeEach
+    void setUp() {
+        teamManager = new TeamManager(tempDir.resolve("teams.csv"));
+        incidentManager = new IncidentManager(teamManager, tempDir.resolve("incidents.csv"));
     }
 
     private Reporter reporter() {
@@ -43,7 +48,7 @@ class ConcurrentProcessorTest {
 
     @Test
     void reportTaskCallsIncidentManagerAndReturnsIncident() throws Exception {
-        RescueIncident incident = new ReportTask(incidentManager(), details("North Park")).call();
+        RescueIncident incident = new ReportTask(incidentManager, details("North Park")).call();
 
         assertEquals("I-0001", incident.getIncidentID());
         assertEquals("North Park", incident.getLocation());
@@ -52,7 +57,7 @@ class ConcurrentProcessorTest {
 
     @Test
     void processorProcessesValidReportsAndSkipsInvalidReport() throws Exception {
-        ConcurrentProcessor processor = new ConcurrentProcessor(incidentManager());
+        ConcurrentProcessor processor = new ConcurrentProcessor(incidentManager, teamManager);
 
         List<RescueIncident> incidents = processor.processReports(List.of(
                 details("North Park"),
@@ -67,7 +72,7 @@ class ConcurrentProcessorTest {
 
     @Test
     void processorReturnsEmptyListForEmptyBatch() throws Exception {
-        ConcurrentProcessor processor = new ConcurrentProcessor(incidentManager());
+        ConcurrentProcessor processor = new ConcurrentProcessor(incidentManager, teamManager);
 
         List<RescueIncident> incidents = processor.processReports(List.of());
 
@@ -76,7 +81,7 @@ class ConcurrentProcessorTest {
 
     @Test
     void processorCreatesUniqueIdsForConcurrentReports() throws Exception {
-        ConcurrentProcessor processor = new ConcurrentProcessor(incidentManager());
+        ConcurrentProcessor processor = new ConcurrentProcessor(incidentManager, teamManager);
         List<ReportDetails> reports = java.util.stream.IntStream.rangeClosed(1, 8)
                 .mapToObj(index -> details("Park " + index))
                 .toList();
@@ -92,8 +97,7 @@ class ConcurrentProcessorTest {
 
     @Test
     void priorityTaskReturnsIncidentIdScoreAndLevel() throws Exception {
-        IncidentManager manager = incidentManager();
-        RescueIncident incident = manager.reportIncident(AnimalType.MAMMAL,
+        RescueIncident incident = incidentManager.reportIncident(AnimalType.MAMMAL,
                 AnimalCondition.INJURED, "South Park", RiskLevel.HIGH, 7, true,
                 Set.of(), reporter());
 
@@ -106,16 +110,15 @@ class ConcurrentProcessorTest {
 
     @Test
     void processorClassifiesPendingIncidentsAndSavesUpdatedPriorities() throws Exception {
-        IncidentManager manager = incidentManager();
-        RescueIncident low = manager.reportIncident(AnimalType.BIRD,
+        RescueIncident low = incidentManager.reportIncident(AnimalType.BIRD,
                 AnimalCondition.ABANDONED, "North Park", RiskLevel.LOW, 1, false,
                 Set.of(), reporter());
-        RescueIncident critical = manager.reportIncident(AnimalType.MAMMAL,
+        RescueIncident critical = incidentManager.reportIncident(AnimalType.MAMMAL,
                 AnimalCondition.INJURED, "South Park", RiskLevel.HIGH, 7, true,
                 Set.of(), reporter());
 
         List<PriorityResult> results =
-                new ConcurrentProcessor(manager).classifyPriorities();
+                new ConcurrentProcessor(incidentManager, teamManager).classifyPriorities();
 
         assertEquals(List.of("I-0002", "I-0001"),
                 results.stream().map(PriorityResult::incidentID).toList());
@@ -137,7 +140,7 @@ class ConcurrentProcessorTest {
 
     @Test
     void processorReturnsEmptyPriorityResultsWhenNoPendingIncidentsExist() throws Exception {
-        ConcurrentProcessor processor = new ConcurrentProcessor(incidentManager());
+        ConcurrentProcessor processor = new ConcurrentProcessor(incidentManager, teamManager);
 
         assertTrue(processor.classifyPriorities().isEmpty());
     }
