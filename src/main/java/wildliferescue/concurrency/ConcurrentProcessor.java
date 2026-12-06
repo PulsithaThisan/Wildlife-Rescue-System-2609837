@@ -8,8 +8,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
+import wildliferescue.exception.SaveIncidentException;
 import wildliferescue.model.RescueIncident;
 import wildliferescue.service.IncidentManager;
+import wildliferescue.service.PriorityClassifier;
 
 public class ConcurrentProcessor {
 
@@ -18,10 +20,12 @@ public class ConcurrentProcessor {
 
     //Defining the variables
     private final IncidentManager incidentManager;
+    private final PriorityClassifier priorityClassifier;
 
     //Constructor for the processor
     public ConcurrentProcessor(IncidentManager incidentManager) {
         this.incidentManager = incidentManager;
+        this.priorityClassifier = new PriorityClassifier();
     }
 
     //This method processes a batch of incoming reports at the same time
@@ -55,5 +59,41 @@ public class ConcurrentProcessor {
         }
 
         return reported;
+    }
+
+    //This method processes a batch of incoming priority classify requests at the same time
+    public List<PriorityResult> classifyPriorities () throws InterruptedException, SaveIncidentException {
+        //Create a pool of fixed number of threads
+        ExecutorService pool = Executors.newFixedThreadPool(THREADS);
+        List<Future<PriorityResult>> futures = new ArrayList<>();
+        List<RescueIncident> pending = incidentManager.getAllPendingIncidents();
+        List<PriorityResult> results = new ArrayList<>();
+
+        try {
+            //Submit one classify request and add it to the futures list
+            for (RescueIncident incident : pending) {
+                futures.add(pool.submit(new PriorityTask(priorityClassifier, incident)));
+            }
+
+            //Collect the results in the order they were submitted
+            for (int i = 0; i < futures.size(); i++) {
+                try {
+                    //get() waits until this task has finished
+                    PriorityResult current = futures.get(i).get();
+                    pending.get(i).setPriority(current.level(), current.score());
+                    results.add(futures.get(i).get());
+                } catch (ExecutionException e) {
+                    //The task threw an exception, unwrap it to show the real message
+                    //One bad report does not stop the other reports
+                    System.out.println("Priority classify failed for %s: %s".formatted(pending.get(i).getIncidentID(), e.getCause().getMessage()));
+                }
+            }
+
+            incidentManager.saveAll();
+        } finally {
+            pool.shutdown();
+        }
+
+        return results;
     }
 }
