@@ -11,6 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import wildliferescue.exception.IncidentLoadingException;
 import wildliferescue.exception.TeamNotFoundException;
+import wildliferescue.exception.UnableToCategorizePriorityException;
 import wildliferescue.model.Reporter;
 import wildliferescue.model.RescueIncident;
 import wildliferescue.model.enums.AnimalCondition;
@@ -20,6 +21,7 @@ import wildliferescue.model.enums.IncidentStatus;
 import wildliferescue.model.enums.PriorityLevel;
 import wildliferescue.model.enums.RiskLevel;
 import wildliferescue.service.IncidentManager;
+import wildliferescue.service.PriorityClassifier;
 import wildliferescue.service.TeamManager;
 
 public class LoadIncidentData {
@@ -110,7 +112,8 @@ public class LoadIncidentData {
                 }
 
                 //Check if the team exsist within the registered teams
-                if (assignedTeamID != null) {
+                //Only assigned incidents need a live team, completed or canceled incidents are kept as history even if the team was removed
+                if (assignedTeamID != null && formatStatus == IncidentStatus.ASSIGNED) {
                     try {
                         teamManager.searchTeam(assignedTeamID);
                     } catch (TeamNotFoundException e) {
@@ -149,7 +152,15 @@ public class LoadIncidentData {
                     throw new IncidentLoadingException(
                         "Row %d: priority score must be 0-100 (found %d)".formatted(rowNum, formatPriorityScore));
                 }
-                if (expectedLevel(formatPriorityScore) != formatLevel) {
+                //Check the stored level against the same cut-offs the priority classifier uses
+                PriorityLevel expectedLevel;
+                try {
+                    expectedLevel = new PriorityClassifier().categorizeScore(formatPriorityScore);
+                } catch (UnableToCategorizePriorityException e) {
+                    throw new IncidentLoadingException(
+                        "Row %d: %s".formatted(rowNum, e.getMessage()));
+                }
+                if (expectedLevel != formatLevel) {
                     throw new IncidentLoadingException(
                         "Row %d: priority level %s doesn't match score %d".formatted(rowNum, formatLevel, formatPriorityScore));
                 }
@@ -235,14 +246,6 @@ public class LoadIncidentData {
         if ("true".equalsIgnoreCase(value)) { return true; }
         if ("false".equalsIgnoreCase(value)) { return false; }
         throw new IllegalArgumentException();
-    }
-
-    //Helper method which gives the level that a score should have
-    private PriorityLevel expectedLevel (int score) {
-        if (score >= 75) { return PriorityLevel.CRITICAL; }
-        if (score >= 50) { return PriorityLevel.HIGH; }
-        if (score >= 25) { return PriorityLevel.MEDIUM; }
-        return PriorityLevel.LOW;
     }
 
 }
