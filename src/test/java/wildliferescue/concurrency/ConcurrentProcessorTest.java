@@ -3,6 +3,7 @@ package wildliferescue.concurrency;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -11,9 +12,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import wildliferescue.TestFixtures;
 import wildliferescue.io.LoadIncidentData;
 import wildliferescue.model.Reporter;
 import wildliferescue.model.RescueIncident;
+import wildliferescue.model.RescueTeam;
 import wildliferescue.model.enums.AnimalCondition;
 import wildliferescue.model.enums.AnimalType;
 import wildliferescue.model.enums.EquipmentType;
@@ -143,5 +146,30 @@ class ConcurrentProcessorTest {
         ConcurrentProcessor processor = new ConcurrentProcessor(incidentManager, teamManager);
 
         assertTrue(processor.classifyPriorities().isEmpty());
+    }
+
+    @Test
+    void processorFindsTeamsForPendingIncidents() throws Exception {
+        RescueTeam compatible = teamManager.registerTeam(
+                List.of(TestFixtures.member("M1")),
+                Set.of(AnimalType.BIRD),
+                Set.of("capture"),
+                Set.of(TestFixtures.equipment("E1", EquipmentType.NET)),
+                2);
+        teamManager.registerTeam(
+                List.of(TestFixtures.member("M2")),
+                Set.of(AnimalType.REPTILE),
+                Set.of("capture"),
+                Set.of(TestFixtures.equipment("E2", EquipmentType.NET)),
+                2);
+
+        RescueIncident incident = incidentManager.reportIncident(
+                AnimalType.BIRD, AnimalCondition.INJURED, "Park", RiskLevel.HIGH,
+                1, true, Set.of(EquipmentType.NET), reporter());
+
+        Map<String, List<RescueTeam>> results =
+                new ConcurrentProcessor(incidentManager, teamManager).findTeams();
+
+        assertEquals(List.of(compatible), results.get(incident.getIncidentID()));
     }
 }
