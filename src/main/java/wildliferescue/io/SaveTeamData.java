@@ -26,7 +26,7 @@ public class SaveTeamData {
     }
 
     //Rewrites the whole teams file using the current teams
-    public void saveTeams(Collection<RescueTeam> teams) throws SaveTeamException {
+    public synchronized void saveTeams(Collection<RescueTeam> teams) throws SaveTeamException {
         //Write to a temporary file first so a failed save cannot damage the real file
         Path temp = Path.of(path + ".tmp");
 

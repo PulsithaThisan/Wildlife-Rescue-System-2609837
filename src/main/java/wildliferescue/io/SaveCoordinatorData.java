@@ -23,7 +23,7 @@ public class SaveCoordinatorData {
     }
 
     //Rewrites the whole coordinator file using the current coordinators
-    public void saveCoordinator(Collection<RescueCoordinator> coordinators) throws SaveCoordinatorException {
+    public synchronized void saveCoordinator(Collection<RescueCoordinator> coordinators) throws SaveCoordinatorException {
         //Write to a temporary file first so a failed save cannot damage the real file
         Path temp = Path.of(path + ".tmp");
 

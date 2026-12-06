@@ -23,7 +23,7 @@ public class SaveMemberData {
     }
 
     //Rewrites the whole member file using the current members
-    public void saveMember(Collection<TeamMember> members) throws SaveMemberException {
+    public synchronized void saveMember(Collection<TeamMember> members) throws SaveMemberException {
         //Write to a temporary file first so a failed save cannot damage the real file
         Path temp = Path.of(path + ".tmp");
 

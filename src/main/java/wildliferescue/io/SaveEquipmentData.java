@@ -23,7 +23,7 @@ public class SaveEquipmentData {
     }
 
     //Rewrites the whole equipment file using the current equipments
-    public void saveEquipment(Collection<Equipment> equipments) throws SaveEquipmentException {
+    public synchronized void saveEquipment(Collection<Equipment> equipments) throws SaveEquipmentException {
         //Write to a temporary file first so a failed save cannot damage the real file
         Path temp = Path.of(path + ".tmp");
 

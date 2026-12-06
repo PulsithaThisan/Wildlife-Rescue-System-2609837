@@ -24,7 +24,7 @@ public class SaveIncidentData {
     }
 
     //Rewrites the whole incident file using the current incidents
-    public void saveIncidents(Collection<RescueIncident> incidents) throws SaveIncidentException {
+    public synchronized void saveIncidents(Collection<RescueIncident> incidents) throws SaveIncidentException {
         //Write to a temporary file first so a failed save cannot damage the real file
         Path temp = Path.of(path + ".tmp");
 
