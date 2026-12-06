@@ -50,7 +50,7 @@ class LoadIncidentDataTest {
                 "TRUE", " net ; first_aid ", "pending_assignment", "low", "20", "",
                 "Alex Rescue", "0712345678", "alex@example.com", "false");
         String assigned = row("I-0009", "MAMMAL", "TRAPPED", "South Park", "HIGH", "3",
-                "false", "NET", "ASSIGNED", "CRITICAL", "75", team.getTeamID(),
+                "false", "NET", "ASSIGNED", "CRITICAL", "80", team.getTeamID(),
                 "Sam Helper", "0723456789", "sam@example.com", "true");
 
         IncidentManager manager = load(pending, "", assigned);
@@ -140,7 +140,7 @@ class LoadIncidentDataTest {
 
     @Test
     void validatesPriorityLevelAgainstEachScoreBand() throws Exception {
-        int[] scores = {0, 24, 25, 49, 50, 74, 75, 100};
+        int[] scores = {0, 34, 35, 59, 60, 79, 80, 100};
         PriorityLevel[] levels = {
             PriorityLevel.LOW, PriorityLevel.LOW,
             PriorityLevel.MEDIUM, PriorityLevel.MEDIUM,
@@ -155,7 +155,7 @@ class LoadIncidentDataTest {
             assertEquals(levels[i], manager.searchIncident("I-0001").getPriorityLevel());
         }
 
-        assertRejected(9, "CRITICAL", 10, "74");
+        assertRejected(9, "CRITICAL", 10, "79");
     }
 
     @Test
