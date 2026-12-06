@@ -13,6 +13,7 @@ import wildliferescue.exception.IncidentCompleteException;
 import wildliferescue.exception.IncidentNotFoundException;
 import wildliferescue.exception.InvalidIncidentInformationException;
 import wildliferescue.exception.InvalidTeamInformationException;
+import wildliferescue.exception.SaveIncidentException;
 import wildliferescue.exception.SaveTeamException;
 import wildliferescue.exception.TeamNotFoundException;
 import wildliferescue.exception.UnableToRemoveTeamException;
@@ -159,7 +160,7 @@ public class TeamManager {
 
     //This method will allow the rescue team to mark an incident as completed
     public synchronized RescueIncident markIncidentComplete (String incidentID, IncidentManager incidentManager, String currentTeam) 
-                        throws IncidentNotFoundException, InvalidIncidentInformationException, TeamNotFoundException, IncidentCompleteException, SaveTeamException {
+                        throws IncidentNotFoundException, InvalidIncidentInformationException, TeamNotFoundException, IncidentCompleteException, SaveTeamException, SaveIncidentException {
         //Search for the incident
         RescueIncident incident = incidentManager.searchIncident(incidentID);
 
@@ -176,6 +177,14 @@ public class TeamManager {
         
         //Save the teams to the CSV file
         saveTeamData.saveTeams(getAllTeams());
+
+        //Save the completed status of the incident to the CSV file
+        incidentManager.saveAll();
         return incident;
+    }
+
+    //This method will save all the current teams to the CSV file
+    public void saveAll () throws SaveTeamException {
+        saveTeamData.saveTeams(getAllTeams());
     }
 }

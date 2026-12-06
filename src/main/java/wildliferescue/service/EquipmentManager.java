@@ -10,6 +10,7 @@ import java.util.Map;
 import wildliferescue.exception.EquipmentNotFoundException;
 import wildliferescue.exception.InvalidEquipmentInformationException;
 import wildliferescue.exception.SaveEquipmentException;
+import wildliferescue.exception.SaveTeamException;
 import wildliferescue.exception.UnableToEditTeamException;
 import wildliferescue.io.SaveEquipmentData;
 import wildliferescue.model.Equipment;
@@ -99,7 +100,7 @@ public class EquipmentManager {
     }
 
     //This method will allow the user to remove an equipment from the equipment list
-    public synchronized Equipment removeEquipment (String equipmentID, TeamManager teamManager) throws UnableToEditTeamException, EquipmentNotFoundException, SaveEquipmentException{
+    public synchronized Equipment removeEquipment (String equipmentID, TeamManager teamManager) throws UnableToEditTeamException, EquipmentNotFoundException, SaveEquipmentException, SaveTeamException{
         //Search for a valid equipment id
         Equipment equipment = searchEquipment(equipmentID);
 
@@ -107,6 +108,9 @@ public class EquipmentManager {
         for (RescueTeam current : teamManager.getAllTeams()) {
             if (current.findEquipment(equipment) != null) {
                 current.removeEquipment(equipment);
+
+                //Save the updated team to the CSV file
+                teamManager.saveAll();
                 break;
             }
         }

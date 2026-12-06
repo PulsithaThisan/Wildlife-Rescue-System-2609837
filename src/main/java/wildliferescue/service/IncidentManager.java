@@ -14,6 +14,7 @@ import wildliferescue.exception.IncidentNotFoundException;
 import wildliferescue.exception.InvalidIncidentInformationException;
 import wildliferescue.exception.MissingLocationException;
 import wildliferescue.exception.SaveIncidentException;
+import wildliferescue.exception.SaveTeamException;
 import wildliferescue.exception.TeamMatchException;
 import wildliferescue.exception.TeamNotFoundException;
 import wildliferescue.exception.TeamUnavailableException;
@@ -165,7 +166,7 @@ public class IncidentManager {
     //This method will allow the user to assign an incident to a given team
     public synchronized RescueTeam assignIncident (List<RescueTeam> teams, String teamID, String incidentID) 
         throws IncidentNotFoundException, InvalidIncidentInformationException, 
-            TeamNotFoundException, TeamMatchException, TeamUnavailableException, SaveIncidentException {
+            TeamNotFoundException, TeamMatchException, TeamUnavailableException, SaveIncidentException, SaveTeamException {
         //Obtain the incident using incident search
         RescueIncident assignIncident = searchIncident(incidentID);
 
@@ -187,6 +188,9 @@ public class IncidentManager {
         //Add the assigned incident to the selected team
         selectedTeam.addIncident(assignIncident.getIncidentID());
 
+        //Save the updated team workload to the CSV file
+        teamManager.saveAll();
+
         //Update the incident status and add assigned team id into the incident
         assignIncident.setStatus(IncidentStatus.ASSIGNED);
         assignIncident.setTeamAssigned(selectedTeam.getTeamID());
@@ -198,7 +202,7 @@ public class IncidentManager {
 
     //This method will allow the coordinator to cancel an incident
     public synchronized RescueIncident cancelIncident (String incidentID) 
-        throws IncidentNotFoundException, InvalidIncidentInformationException, IncidentCancelException, SaveIncidentException{
+        throws IncidentNotFoundException, InvalidIncidentInformationException, IncidentCancelException, SaveIncidentException, SaveTeamException{
         //Search for the incident
         RescueIncident incident = searchIncident(incidentID);
 
@@ -215,13 +219,21 @@ public class IncidentManager {
                     break;
                 }
             }
+
+            //Save the updated team workload to the CSV file
+            teamManager.saveAll();
         }
 
         //Mark the incident as canceled in incidents
         incident.setStatus(IncidentStatus.CANCELED);
 
-        //Save the teams to the CSV file
+        //Save the incidents to the CSV file
         saveIncidentData.saveIncidents(getAllIncidents());
         return incident;
+    }
+
+    //This method will save all the current incidents to the CSV file
+    public void saveAll () throws SaveIncidentException {
+        saveIncidentData.saveIncidents(getAllIncidents());
     }
 }

@@ -10,6 +10,7 @@ import java.util.Map;
 import wildliferescue.exception.InvalidMemberInformationException;
 import wildliferescue.exception.MemberNotFoundException;
 import wildliferescue.exception.SaveMemberException;
+import wildliferescue.exception.SaveTeamException;
 import wildliferescue.exception.UnableToEditMemberException;
 import wildliferescue.exception.UnableToEditTeamException;
 import wildliferescue.io.SaveMemberData;
@@ -106,7 +107,7 @@ public class MemberManager {
     }
 
     //This method will allow the user to remove a member from the member list
-    public synchronized TeamMember removeMember (String memberID, TeamManager teamManager) throws MemberNotFoundException, UnableToEditTeamException, SaveMemberException {
+    public synchronized TeamMember removeMember (String memberID, TeamManager teamManager) throws MemberNotFoundException, UnableToEditTeamException, SaveMemberException, SaveTeamException {
         //Check if the member is registered
         TeamMember member = searchMember(memberID);
 
@@ -114,6 +115,9 @@ public class MemberManager {
         for (RescueTeam current : teamManager.getAllTeams()) {
             if (current.findMember(member) != null) {
                 current.removeMember(member);
+
+                //Save the updated team to the CSV file
+                teamManager.saveAll();
                 break;
             }
         }
