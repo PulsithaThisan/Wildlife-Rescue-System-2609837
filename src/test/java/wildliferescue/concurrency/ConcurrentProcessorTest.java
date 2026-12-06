@@ -15,9 +15,12 @@ import wildliferescue.model.RescueIncident;
 import wildliferescue.model.enums.AnimalCondition;
 import wildliferescue.model.enums.AnimalType;
 import wildliferescue.model.enums.EquipmentType;
+import wildliferescue.model.enums.PriorityLevel;
 import wildliferescue.model.enums.RiskLevel;
 import wildliferescue.service.IncidentManager;
+import wildliferescue.service.PriorityClassifier;
 import wildliferescue.service.TeamManager;
+import wildliferescue.io.LoadIncidentData;
 
 class ConcurrentProcessorTest {
 
@@ -85,5 +88,57 @@ class ConcurrentProcessorTest {
 
         assertEquals(8, incidents.size());
         assertEquals(8, ids.size());
+    }
+
+    @Test
+    void priorityTaskReturnsIncidentIdScoreAndLevel() throws Exception {
+        IncidentManager manager = incidentManager();
+        RescueIncident incident = manager.reportIncident(AnimalType.MAMMAL,
+                AnimalCondition.INJURED, "South Park", RiskLevel.HIGH, 7, true,
+                Set.of(), reporter());
+
+        PriorityResult result = new PriorityTask(new PriorityClassifier(), incident).call();
+
+        assertEquals("I-0001", result.incidentID());
+        assertEquals(100, result.score());
+        assertEquals(PriorityLevel.CRITICAL, result.level());
+    }
+
+    @Test
+    void processorClassifiesPendingIncidentsAndSavesUpdatedPriorities() throws Exception {
+        IncidentManager manager = incidentManager();
+        RescueIncident low = manager.reportIncident(AnimalType.BIRD,
+                AnimalCondition.ABANDONED, "North Park", RiskLevel.LOW, 1, false,
+                Set.of(), reporter());
+        RescueIncident critical = manager.reportIncident(AnimalType.MAMMAL,
+                AnimalCondition.INJURED, "South Park", RiskLevel.HIGH, 7, true,
+                Set.of(), reporter());
+
+        List<PriorityResult> results =
+                new ConcurrentProcessor(manager).classifyPriorities();
+
+        assertEquals(List.of("I-0002", "I-0001"),
+                results.stream().map(PriorityResult::incidentID).toList());
+        assertEquals(100, results.get(0).score());
+        assertEquals(PriorityLevel.CRITICAL, results.get(0).level());
+        assertEquals(22, results.get(1).score());
+        assertEquals(PriorityLevel.LOW, results.get(1).level());
+        assertEquals(PriorityLevel.CRITICAL, critical.getPriorityLevel());
+        assertEquals(PriorityLevel.LOW, low.getPriorityLevel());
+
+        IncidentManager persisted =
+                new LoadIncidentData(tempDir.resolve("incidents.csv"))
+                        .loadIncidentCSV(new TeamManager(tempDir.resolve("teams.csv")));
+        assertEquals(PriorityLevel.CRITICAL,
+                persisted.searchIncident("I-0002").getPriorityLevel());
+        assertEquals(PriorityLevel.LOW,
+                persisted.searchIncident("I-0001").getPriorityLevel());
+    }
+
+    @Test
+    void processorReturnsEmptyPriorityResultsWhenNoPendingIncidentsExist() throws Exception {
+        ConcurrentProcessor processor = new ConcurrentProcessor(incidentManager());
+
+        assertTrue(processor.classifyPriorities().isEmpty());
     }
 }
