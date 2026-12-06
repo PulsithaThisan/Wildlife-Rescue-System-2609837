@@ -1,7 +1,6 @@
 package wildliferescue.concurrency;
 
 //Importing the relavent codes and libraries
-
 import java.util.concurrent.Callable;
 
 import wildliferescue.model.RescueIncident;
