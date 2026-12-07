@@ -878,15 +878,12 @@ public class RescueCoordinatorMenu {
     //This method will obtain the new value of the selected field and validate it
     //1 - name, 2 - phone, 3 - email, 4 - role (same numbers as the managers)
     private String readNewValue(int attribute) {
-        if (attribute == 1) {
-            return ConsoleUI.readText("New name: ", NAME_FORMAT, "Name must contain only letters.");
-        } else if (attribute == 2) {
-            return ConsoleUI.readText("New phone (07XXXXXXXX): ", PHONE_FORMAT, "Enter a valid phone number (Eg - 0771234567).");
-        } else if (attribute == 3) {
-            return ConsoleUI.readText("New email: ", EMAIL_FORMAT, "Enter a valid email (Eg - name@example.com).");
-        } else {
-            return ConsoleUI.readText("New role: ", NAME_FORMAT, "Role must contain only letters.");
-        }
+        return switch (attribute) {
+            case 1 -> ConsoleUI.readText("New name: ", NAME_FORMAT, "Name must contain only letters.");
+            case 2 -> ConsoleUI.readText("New phone (07XXXXXXXX): ", PHONE_FORMAT, "Enter a valid phone number (Eg - 0771234567).");
+            case 3 -> ConsoleUI.readText("New email: ", EMAIL_FORMAT, "Enter a valid email (Eg - name@example.com).");
+            default -> ConsoleUI.readText("New role: ", NAME_FORMAT, "Role must contain only letters.");
+        };
     }
 
     //This method will ask the coordinator to confirm before removing
