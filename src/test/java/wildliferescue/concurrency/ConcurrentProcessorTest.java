@@ -36,6 +36,7 @@ class ConcurrentProcessorTest {
     private IncidentManager incidentManager;
 
     @BeforeEach
+    @SuppressWarnings("unused")
     void setUp() {
         teamManager = new TeamManager(tempDir.resolve("teams.csv"));
         incidentManager = new IncidentManager(teamManager, tempDir.resolve("incidents.csv"));
