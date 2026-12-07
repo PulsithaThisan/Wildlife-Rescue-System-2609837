@@ -1,20 +1,21 @@
 package wildliferescue.ui;
 
+//Importing the relevant java libraries
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-//Importing the relavent codes and libraries
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Stream;
+import java.util.TreeMap;
 
 import wildliferescue.concurrency.ConcurrentProcessor;
 import wildliferescue.concurrency.PriorityResult;
+import wildliferescue.exception.CoordinatorNotFoundException;
+import wildliferescue.exception.EquipmentNotFoundException;
+import wildliferescue.exception.MemberNotFoundException;
 import wildliferescue.exception.RescueSystemException;
+import wildliferescue.exception.TeamNotFoundException;
 import wildliferescue.model.Equipment;
 import wildliferescue.model.RescueCoordinator;
 import wildliferescue.model.RescueIncident;
@@ -31,12 +32,16 @@ import wildliferescue.service.MemberManager;
 import wildliferescue.service.TeamManager;
 import wildliferescue.service.TeamMatcher;
 
-//This class holds every function of the rescue coordinator
-//Entering 0 at any prompt cancels the current task and returns to the menu
+//This class holds all the functions a rescue coordinator is able to do
+//If the user enters 0 the current task is cancelled and the user is sent back to the menu
 public class RescueCoordinatorMenu {
 
-    //Defining the variables (the shared console helpers and the managers used by the coordinator)
-    private final ConsoleUI ui;
+    //Formats used to validate names, phone numbers and emails (same as the managers)
+    private static final String NAME_FORMAT = "[a-zA-Z\\s]+";
+    private static final String PHONE_FORMAT = "^07[01245678]\\d{7}$";
+    private static final String EMAIL_FORMAT = "^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$";
+
+    //Initializing the variables
     private final CoordinatorManager coordinatorManager;
     private final MemberManager memberManager;
     private final EquipmentManager equipmentManager;
@@ -45,14 +50,13 @@ public class RescueCoordinatorMenu {
     private final TeamMatcher teamMatcher;
     private final ConcurrentProcessor concurrentProcessor;
 
-    //The coordinator that is currently logged in
+    //Stores the coordinator that is currently logged in
     private RescueCoordinator loggedInCoordinator;
 
     //Constructor for the rescue coordinator menu
-    public RescueCoordinatorMenu(ConsoleUI ui, CoordinatorManager coordinatorManager, MemberManager memberManager,
+    public RescueCoordinatorMenu(CoordinatorManager coordinatorManager, MemberManager memberManager,
             EquipmentManager equipmentManager, TeamManager teamManager, IncidentManager incidentManager,
             TeamMatcher teamMatcher, ConcurrentProcessor concurrentProcessor) {
-        this.ui = ui;
         this.coordinatorManager = coordinatorManager;
         this.memberManager = memberManager;
         this.equipmentManager = equipmentManager;
@@ -62,716 +66,709 @@ public class RescueCoordinatorMenu {
         this.concurrentProcessor = concurrentProcessor;
     }
 
-    //Login and main coordinator menu methods
-
-    //This method will allow a coordinator to log in with their staff ID and then open the coordinator menu
+    //This method will allow a coordinator to log in using the staff ID
     public void start() {
-        ui.printSectionTitle("Coordinator login");
-
-        //Ask for the coordinator ID until it is found (null if the user entered 0)
-        loggedInCoordinator = ui.readExistingOrExit("Enter your coordinator ID (e.g. SC-0001) or 0 to go back: ",
-                coordinatorManager::searchRescueCoordinator);
+        System.out.println("\n----- Coordinator login -----");
+        loggedInCoordinator = readCoordinator("Enter your coordinator ID (Eg - SC-0001) or 0 to go back: ");
         if (loggedInCoordinator == null) { return; }
 
-        //Welcome the coordinator and open the coordinator menu
-        ui.printSuccess("Welcome, " + loggedInCoordinator.getName() + "!");
-        coordinatorMenu();
-    }
+        System.out.println("Welcome, " + loggedInCoordinator.getName() + "!");
 
-    //This method will show the coordinator menu and run the option selected by the coordinator
-    private void coordinatorMenu() {
         while (true) {
-            ui.printMenu("RESCUE COORDINATOR  [" + loggedInCoordinator.getStaffID() + "]",
-                    "Manage coordinators",
-                    "Manage equipment",
-                    "Manage members",
-                    "Manage teams",
-                    "Manage incidents",
-                    "Generate incident report",
-                    "Concurrent processing");
-            int choice = ui.readMenuChoice(7, "Logout");
+            System.out.println("\n------------------ RESCUE COORDINATOR (" + loggedInCoordinator.getStaffID() + ") ------------------");
+            System.out.println("1. Manage coordinators");
+            System.out.println("2. Manage equipment");
+            System.out.println("3. Manage members");
+            System.out.println("4. Manage teams");
+            System.out.println("5. Manage incidents");
+            System.out.println("6. Generate incident report");
+            System.out.println("7. Concurrent processing");
+            System.out.println("0. Logout");
+            int choice = ConsoleUI.readNumber("Select an option: ", 1, 7);
 
             switch (choice) {
-                case 1 -> manageCoordinatorsMenu();
-                case 2 -> manageEquipmentMenu();
-                case 3 -> manageMembersMenu();
-                case 4 -> manageTeamsMenu();
-                case 5 -> manageIncidentsMenu();
-                case 6 -> ui.runAction(this::generateReport);
+                case 1 -> coordinatorMenu();
+                case 2 -> equipmentMenu();
+                case 3 -> memberMenu();
+                case 4 -> teamMenu();
+                case 5 -> incidentMenu();
+                case 6 -> {
+                    generateReport();
+                    ConsoleUI.pause();
+                }
                 case 7 -> concurrencyMenu();
                 case 0 -> {
-                    ui.printSuccess("Logged out.");
+                    System.out.println("Logged out.");
                     return;
                 }
             }
         }
     }
 
-    //1. Manage coordinators
+    // ---------------------------------------------------------------------------------
+    // Manage coordinators
+    // ---------------------------------------------------------------------------------
 
-    //This method will show the manage coordinators menu
-    private void manageCoordinatorsMenu() {
+    //This method will display the menu to manage coordinators
+    private void coordinatorMenu() {
         while (true) {
-            ui.printMenu("MANAGE COORDINATORS",
-                    "Add a coordinator",
-                    "View all coordinators",
-                    "Search a coordinator",
-                    "Edit a coordinator",
-                    "Remove a coordinator");
-            int choice = ui.readMenuChoice(5, "Back");
+            System.out.println("\n----- MANAGE COORDINATORS -----");
+            System.out.println("1. Add a coordinator");
+            System.out.println("2. View all coordinators");
+            System.out.println("3. Search a coordinator");
+            System.out.println("4. Edit a coordinator");
+            System.out.println("5. Remove a coordinator");
+            System.out.println("0. Back");
+            int choice = ConsoleUI.readNumber("Select an option: ", 1, 5);
+            if (choice == 0) { return; }
 
-            switch (choice) {
-                case 1 -> ui.runAction(this::addCoordinator);
-                case 2 -> ui.runAction(this::viewAllCoordinators);
-                case 3 -> ui.runAction(this::searchCoordinator);
-                case 4 -> ui.runAction(this::editCoordinator);
-                case 5 -> ui.runAction(this::removeCoordinator);
-                case 0 -> { return; }
+            try {
+                switch (choice) {
+                    case 1 -> addCoordinator();
+                    case 2 -> viewAllCoordinators();
+                    case 3 -> searchCoordinator();
+                    case 4 -> editCoordinator();
+                    case 5 -> removeCoordinator();
+                }
+            } catch (RescueSystemException e) {
+                System.out.println("Error: " + e.getMessage());
             }
+            ConsoleUI.pause();
         }
     }
 
     //This method will allow the coordinator to add a new coordinator
     private void addCoordinator() throws RescueSystemException {
-        ui.printSectionTitle("Add a coordinator");
-        ui.printInfo("Enter 0 at any time to exit.");
+        System.out.println("\n----- Add a coordinator (enter 0 at any time to exit) -----");
 
-        String name = ui.readValidOrExit("Name: ", ConsoleUI.NAME_FORMAT, "Name must contain only letters.");
-        if (name == null) { printCancelled(); return; }
+        String name = ConsoleUI.readText("Name: ", NAME_FORMAT, "Name must contain only letters.");
+        if (name == null) { return; }
+        String phone = ConsoleUI.readText("Phone (07XXXXXXXX): ", PHONE_FORMAT, "Enter a valid phone number (Eg - 0771234567).");
+        if (phone == null) { return; }
+        String email = ConsoleUI.readText("Email: ", EMAIL_FORMAT, "Enter a valid email (Eg - name@example.com).");
+        if (email == null) { return; }
 
-        String phone = ui.readValidOrExit("Phone (07XXXXXXXX): ", ConsoleUI.PHONE_FORMAT, "Enter a valid phone number (e.g. 0771234567).");
-        if (phone == null) { printCancelled(); return; }
-
-        String email = ui.readValidOrExit("Email: ", ConsoleUI.EMAIL_FORMAT, "Enter a valid email (e.g. name@example.com).");
-        if (email == null) { printCancelled(); return; }
-
-        //Add the coordinator using the coordinator manager
         RescueCoordinator coordinator = coordinatorManager.addCoordinator(name, phone, email);
-        ui.printSuccess("Coordinator added with the ID " + coordinator.getStaffID());
+        System.out.println("Coordinator added with the ID " + coordinator.getStaffID());
     }
 
-    //This method will show all the coordinators in a table
-    //Returns false if there are no coordinators to show
-    private boolean viewAllCoordinators() {
-        List<RescueCoordinator> list = new ArrayList<>(coordinatorManager.getAllCoordinators().values());
-        if (list.isEmpty()) {
-            ui.printInfo("No coordinators have been registered.");
-            return false;
+    //This method will display all the coordinators sorted by ID
+    private void viewAllCoordinators() {
+        if (coordinatorManager.getAllCoordinators().isEmpty()) {
+            System.out.println("No coordinators have been registered.");
+            return;
         }
-        //Sort the coordinators by their staff ID
-        list.sort(Comparator.comparing(RescueCoordinator::getStaffID));
 
-        List<String[]> rows = new ArrayList<>();
-        for (RescueCoordinator c : list) {
-            rows.add(new String[] { c.getStaffID(), c.getName(), c.getPhone(), c.getEmail() });
+        System.out.printf("%-9s %-22s %-11s %-25s%n", "Staff ID", "Name", "Phone", "Email");
+        System.out.println("-".repeat(70));
+        Map<String, RescueCoordinator> sorted = new TreeMap<>(coordinatorManager.getAllCoordinators());
+        for (RescueCoordinator c : sorted.values()) {
+            System.out.printf("%-9s %-22s %-11s %-25s%n", c.getStaffID(), c.getName(), c.getPhone(), c.getEmail());
         }
-        ui.printTable("All coordinators", new String[] { "Staff ID", "Name", "Phone", "Email" }, rows);
-        return true;
     }
 
-    //This method will allow the coordinator to search for a coordinator by ID
+    //This method will allow the coordinator to search for a coordinator
     private void searchCoordinator() {
-        RescueCoordinator c = ui.readExistingOrExit("Enter the coordinator ID (or 0 to go back): ",
-                coordinatorManager::searchRescueCoordinator);
+        RescueCoordinator c = readCoordinator("Enter the coordinator ID (or 0 to go back): ");
         if (c == null) { return; }
-
-        //Show the details of the coordinator that was found
-        ui.printDetails("Coordinator " + c.getStaffID(), new String[][] {
-                { "Staff ID", c.getStaffID() },
-                { "Name", c.getName() },
-                { "Phone", c.getPhone() },
-                { "Email", c.getEmail() },
-                { "Role", c.getRoleDescription() } });
+        System.out.println("\nStaff ID : " + c.getStaffID());
+        System.out.println("Name     : " + c.getName());
+        System.out.println("Phone    : " + c.getPhone());
+        System.out.println("Email    : " + c.getEmail());
     }
 
-    //This method will allow the coordinator to edit the details of a coordinator
+    //This method will allow the coordinator to edit a coordinator
     private void editCoordinator() throws RescueSystemException {
-        if (!viewAllCoordinators()) { return; }
-
-        RescueCoordinator c = ui.readExistingOrExit("Which coordinator do you want to edit? Enter the ID (or 0 to go back): ",
-                coordinatorManager::searchRescueCoordinator);
+        viewAllCoordinators();
+        RescueCoordinator c = readCoordinator("\nWhich coordinator do you want to edit? Enter the ID (or 0 to go back): ");
         if (c == null) { return; }
 
-        Integer attribute = readAttribute(List.of("Name", "Phone", "Email"));
-        if (attribute == null) { printCancelled(); return; }
+        System.out.println("What do you want to edit?");
+        System.out.println("1 - Name");
+        System.out.println("2 - Phone");
+        System.out.println("3 - Email");
+        int attribute = ConsoleUI.readNumber("Choice: ", 1, 3);
+        if (attribute == 0) { return; }
 
-        String value = readAttributeValue(attribute);
-        if (value == null) { printCancelled(); return; }
+        String value = readNewValue(attribute);
+        if (value == null) { return; }
 
-        //Edit the coordinator using the coordinator manager
         coordinatorManager.editCoordinator(c.getStaffID(), value, attribute);
-        ui.printSuccess("Coordinator " + c.getStaffID() + " updated.");
+        System.out.println("Coordinator " + c.getStaffID() + " updated.");
     }
 
     //This method will allow the coordinator to remove a coordinator
     private void removeCoordinator() throws RescueSystemException {
-        if (!viewAllCoordinators()) { return; }
-
-        RescueCoordinator c = ui.readExistingOrExit("Which coordinator do you want to remove? Enter the ID (or 0 to go back): ",
-                coordinatorManager::searchRescueCoordinator);
+        viewAllCoordinators();
+        RescueCoordinator c = readCoordinator("\nWhich coordinator do you want to remove? Enter the ID (or 0 to go back): ");
         if (c == null) { return; }
 
-        //No need to confirm if it is the logged in coordinator, the manager will refuse it
-        boolean isSelf = c.getStaffID().equals(loggedInCoordinator.getStaffID());
-        if (!isSelf && !confirmDelete()) { return; }
+        //Skip the confirmation for the logged in coordinator since the manager will not allow it
+        if (!c.getStaffID().equals(loggedInCoordinator.getStaffID()) && !confirmDelete()) { return; }
 
-        //The manager stops the logged in coordinator from removing themselves
         coordinatorManager.removeCoordinator(c.getStaffID(), loggedInCoordinator.getStaffID());
-        ui.printSuccess("Coordinator " + c.getStaffID() + " removed.");
+        System.out.println("Coordinator " + c.getStaffID() + " removed.");
     }
 
-    //2. Manage equipment
+    // ---------------------------------------------------------------------------------
+    // Manage equipment
+    // ---------------------------------------------------------------------------------
 
-    //This method will show the manage equipment menu
-    private void manageEquipmentMenu() {
+    //This method will display the menu to manage equipment
+    private void equipmentMenu() {
         while (true) {
-            ui.printMenu("MANAGE EQUIPMENT",
-                    "Add equipment",
-                    "View all equipment",
-                    "Search equipment",
-                    "Remove equipment");
-            int choice = ui.readMenuChoice(4, "Back");
+            System.out.println("\n----- MANAGE EQUIPMENT -----");
+            System.out.println("1. Add equipment");
+            System.out.println("2. View all equipment");
+            System.out.println("3. Search equipment");
+            System.out.println("4. Remove equipment");
+            System.out.println("0. Back");
+            int choice = ConsoleUI.readNumber("Select an option: ", 1, 4);
+            if (choice == 0) { return; }
 
-            switch (choice) {
-                case 1 -> ui.runAction(this::addEquipment);
-                case 2 -> ui.runAction(this::viewAllEquipment);
-                case 3 -> ui.runAction(this::searchEquipment);
-                case 4 -> ui.runAction(this::removeEquipment);
-                case 0 -> { return; }
+            try {
+                switch (choice) {
+                    case 1 -> addEquipment();
+                    case 2 -> viewAllEquipment();
+                    case 3 -> searchEquipment();
+                    case 4 -> removeEquipment();
+                }
+            } catch (RescueSystemException e) {
+                System.out.println("Error: " + e.getMessage());
             }
+            ConsoleUI.pause();
         }
     }
 
     //This method will allow the coordinator to add new equipment
     private void addEquipment() throws RescueSystemException {
-        ui.printSectionTitle("Add equipment");
-        ui.printInfo("Enter 0 at any time to exit.");
+        System.out.println("\n----- Add equipment (enter 0 at any time to exit) -----");
 
-        String name = ui.readTextOrExit("Equipment name: ", "Name is required.");
-        if (name == null) { printCancelled(); return; }
+        String name = ConsoleUI.readText("Equipment name: ", null, "Name is required.");
+        if (name == null) { return; }
+        String model = ConsoleUI.readText("Model: ", null, "Model is required.");
+        if (model == null) { return; }
 
-        String model = ui.readTextOrExit("Model: ", "Model is required.");
-        if (model == null) { printCancelled(); return; }
-
-        EquipmentType type = ui.readChoiceOrExit("Select the equipment type", EquipmentType.values());
-        if (type == null) { printCancelled(); return; }
-
-        //Add the equipment using the equipment manager
-        Equipment equipment = equipmentManager.addEquipment(name, model, type);
-        ui.printSuccess("Equipment added with the ID " + equipment.getEquipmentId());
-    }
-
-    //This method will show all the equipment in a table
-    //Returns false if there is no equipment to show
-    private boolean viewAllEquipment() {
-        List<Equipment> list = new ArrayList<>(equipmentManager.getAllEquipment().values());
-        if (list.isEmpty()) {
-            ui.printInfo("No equipment has been registered.");
-            return false;
+        EquipmentType[] types = EquipmentType.values();
+        System.out.println("Equipment type:");
+        for (int i = 0; i < types.length; i++) {
+            System.out.println("  " + (i + 1) + ". " + types[i]);
         }
-        list.sort(Comparator.comparing(Equipment::getEquipmentId));
-        ui.printEquipmentTable("All equipment", list);
-        return true;
+        int type = ConsoleUI.readNumber("Choice: ", 1, types.length);
+        if (type == 0) { return; }
+
+        Equipment equipment = equipmentManager.addEquipment(name, model, types[type - 1]);
+        System.out.println("Equipment added with the ID " + equipment.getEquipmentId());
     }
 
-    //This method will allow the coordinator to search for equipment by ID
+    //This method will display all the equipment sorted by ID
+    private void viewAllEquipment() {
+        if (equipmentManager.getAllEquipment().isEmpty()) {
+            System.out.println("No equipment has been registered.");
+            return;
+        }
+        Map<String, Equipment> sorted = new TreeMap<>(equipmentManager.getAllEquipment());
+        ConsoleUI.printEquipmentTable(new ArrayList<>(sorted.values()));
+    }
+
+    //This method will allow the coordinator to search for an equipment
     private void searchEquipment() {
-        Equipment e = ui.readExistingOrExit("Enter the equipment ID (or 0 to go back): ", equipmentManager::searchEquipment);
+        Equipment e = readEquipment("Enter the equipment ID (or 0 to go back): ");
         if (e == null) { return; }
-
-        ui.printDetails("Equipment " + e.getEquipmentId(), new String[][] {
-                { "Equipment ID", e.getEquipmentId() },
-                { "Name", e.getName() },
-                { "Model", e.getModel() },
-                { "Type", e.getType().name() },
-                { "Team", findTeamOfEquipment(e) } });
+        System.out.println("\nEquipment ID : " + e.getEquipmentId());
+        System.out.println("Name         : " + e.getName());
+        System.out.println("Model        : " + e.getModel());
+        System.out.println("Type         : " + e.getType());
     }
 
-    //This method will allow the coordinator to remove equipment
+    //This method will allow the coordinator to remove an equipment
     private void removeEquipment() throws RescueSystemException {
-        if (!viewAllEquipment()) { return; }
+        viewAllEquipment();
+        Equipment e = readEquipment("\nWhich equipment do you want to remove? Enter the ID (or 0 to go back): ");
+        if (e == null || !confirmDelete()) { return; }
 
-        Equipment e = ui.readExistingOrExit("Which equipment do you want to remove? Enter the ID (or 0 to go back): ",
-                equipmentManager::searchEquipment);
-        if (e == null) { return; }
-
-        if (!confirmDelete()) { return; }
-
-        //The manager also removes the equipment from its team
+        //Remove the equipment from the system and from its team
         equipmentManager.removeEquipment(e.getEquipmentId(), teamManager);
-        ui.printSuccess("Equipment " + e.getEquipmentId() + " removed.");
+        System.out.println("Equipment " + e.getEquipmentId() + " removed.");
     }
 
-    //3. Manage members
+    // ---------------------------------------------------------------------------------
+    // Manage members
+    // ---------------------------------------------------------------------------------
 
-    //This method will show the manage members menu
-    private void manageMembersMenu() {
+    //This method will display the menu to manage members
+    private void memberMenu() {
         while (true) {
-            ui.printMenu("MANAGE MEMBERS",
-                    "Add a member",
-                    "View all members",
-                    "Search a member",
-                    "Edit a member",
-                    "Remove a member");
-            int choice = ui.readMenuChoice(5, "Back");
+            System.out.println("\n----- MANAGE MEMBERS -----");
+            System.out.println("1. Add a member");
+            System.out.println("2. View all members");
+            System.out.println("3. Search a member");
+            System.out.println("4. Edit a member");
+            System.out.println("5. Remove a member");
+            System.out.println("0. Back");
+            int choice = ConsoleUI.readNumber("Select an option: ", 1, 5);
+            if (choice == 0) { return; }
 
-            switch (choice) {
-                case 1 -> ui.runAction(this::addMember);
-                case 2 -> ui.runAction(this::viewAllMembers);
-                case 3 -> ui.runAction(this::searchMember);
-                case 4 -> ui.runAction(this::editMember);
-                case 5 -> ui.runAction(this::removeMember);
-                case 0 -> { return; }
+            try {
+                switch (choice) {
+                    case 1 -> addMember();
+                    case 2 -> viewAllMembers();
+                    case 3 -> searchMember();
+                    case 4 -> editMember();
+                    case 5 -> removeMember();
+                }
+            } catch (RescueSystemException e) {
+                System.out.println("Error: " + e.getMessage());
             }
+            ConsoleUI.pause();
         }
     }
 
     //This method will allow the coordinator to add a new member
     private void addMember() throws RescueSystemException {
-        ui.printSectionTitle("Add a member");
-        ui.printInfo("Enter 0 at any time to exit.");
+        System.out.println("\n----- Add a member (enter 0 at any time to exit) -----");
 
-        String name = ui.readValidOrExit("Name: ", ConsoleUI.NAME_FORMAT, "Name must contain only letters.");
-        if (name == null) { printCancelled(); return; }
+        String name = ConsoleUI.readText("Name: ", NAME_FORMAT, "Name must contain only letters.");
+        if (name == null) { return; }
+        String phone = ConsoleUI.readText("Phone (07XXXXXXXX): ", PHONE_FORMAT, "Enter a valid phone number (Eg - 0771234567).");
+        if (phone == null) { return; }
+        String email = ConsoleUI.readText("Email: ", EMAIL_FORMAT, "Enter a valid email (Eg - name@example.com).");
+        if (email == null) { return; }
+        String role = ConsoleUI.readText("Role (Eg - Climber): ", NAME_FORMAT, "Role must contain only letters.");
+        if (role == null) { return; }
 
-        String phone = ui.readValidOrExit("Phone (07XXXXXXXX): ", ConsoleUI.PHONE_FORMAT, "Enter a valid phone number (e.g. 0771234567).");
-        if (phone == null) { printCancelled(); return; }
-
-        String email = ui.readValidOrExit("Email: ", ConsoleUI.EMAIL_FORMAT, "Enter a valid email (e.g. name@example.com).");
-        if (email == null) { printCancelled(); return; }
-
-        String role = ui.readValidOrExit("Role (e.g. Climber): ", ConsoleUI.NAME_FORMAT, "Role must contain only letters.");
-        if (role == null) { printCancelled(); return; }
-
-        //Add the member using the member manager
         TeamMember member = memberManager.addMember(name, phone, email, role);
-        ui.printSuccess("Member added with the ID " + member.getStaffID());
+        System.out.println("Member added with the ID " + member.getStaffID());
     }
 
-    //This method will show all the members in a table
-    //Returns false if there are no members to show
-    private boolean viewAllMembers() {
-        List<TeamMember> list = new ArrayList<>(memberManager.getAllMembers().values());
-        if (list.isEmpty()) {
-            ui.printInfo("No members have been registered.");
-            return false;
+    //This method will display all the members sorted by ID
+    private void viewAllMembers() {
+        if (memberManager.getAllMembers().isEmpty()) {
+            System.out.println("No members have been registered.");
+            return;
         }
-        list.sort(Comparator.comparing(TeamMember::getStaffID));
-        ui.printMemberTable("All members", list);
-        return true;
+        Map<String, TeamMember> sorted = new TreeMap<>(memberManager.getAllMembers());
+        ConsoleUI.printMemberTable(new ArrayList<>(sorted.values()));
     }
 
-    //This method will allow the coordinator to search for a member by ID
+    //This method will allow the coordinator to search for a member
     private void searchMember() {
-        TeamMember m = ui.readExistingOrExit("Enter the member ID (or 0 to go back): ", memberManager::searchMember);
+        TeamMember m = readMember("Enter the member ID (or 0 to go back): ");
         if (m == null) { return; }
-
-        ui.printDetails("Member " + m.getStaffID(), new String[][] {
-                { "Staff ID", m.getStaffID() },
-                { "Name", m.getName() },
-                { "Phone", m.getPhone() },
-                { "Email", m.getEmail() },
-                { "Role", m.getRole() },
-                { "Team", findTeamOfMember(m) } });
+        System.out.println("\nStaff ID : " + m.getStaffID());
+        System.out.println("Name     : " + m.getName());
+        System.out.println("Phone    : " + m.getPhone());
+        System.out.println("Email    : " + m.getEmail());
+        System.out.println("Role     : " + m.getRole());
     }
 
-    //This method will allow the coordinator to edit the details of a member
+    //This method will allow the coordinator to edit a member
     private void editMember() throws RescueSystemException {
-        if (!viewAllMembers()) { return; }
-
-        TeamMember m = ui.readExistingOrExit("Which member do you want to edit? Enter the ID (or 0 to go back): ",
-                memberManager::searchMember);
+        viewAllMembers();
+        TeamMember m = readMember("\nWhich member do you want to edit? Enter the ID (or 0 to go back): ");
         if (m == null) { return; }
 
-        Integer attribute = readAttribute(List.of("Name", "Phone", "Email", "Role"));
-        if (attribute == null) { printCancelled(); return; }
+        System.out.println("What do you want to edit?");
+        System.out.println("1 - Name");
+        System.out.println("2 - Phone");
+        System.out.println("3 - Email");
+        System.out.println("4 - Role");
+        int attribute = ConsoleUI.readNumber("Choice: ", 1, 4);
+        if (attribute == 0) { return; }
 
-        String value = readAttributeValue(attribute);
-        if (value == null) { printCancelled(); return; }
+        String value = readNewValue(attribute);
+        if (value == null) { return; }
 
-        //Edit the member using the member manager
         memberManager.editMember(m.getStaffID(), value, attribute);
-        ui.printSuccess("Member " + m.getStaffID() + " updated.");
+        System.out.println("Member " + m.getStaffID() + " updated.");
     }
 
     //This method will allow the coordinator to remove a member
     private void removeMember() throws RescueSystemException {
-        if (!viewAllMembers()) { return; }
+        viewAllMembers();
+        TeamMember m = readMember("\nWhich member do you want to remove? Enter the ID (or 0 to go back): ");
+        if (m == null || !confirmDelete()) { return; }
 
-        TeamMember m = ui.readExistingOrExit("Which member do you want to remove? Enter the ID (or 0 to go back): ",
-                memberManager::searchMember);
-        if (m == null) { return; }
-
-        if (!confirmDelete()) { return; }
-
-        //The manager also removes the member from their team
+        //Remove the member from the system and from their team
         memberManager.removeMember(m.getStaffID(), teamManager);
-        ui.printSuccess("Member " + m.getStaffID() + " removed.");
+        System.out.println("Member " + m.getStaffID() + " removed.");
     }
 
-    //4. Manage teams
+    // ---------------------------------------------------------------------------------
+    // Manage teams
+    // ---------------------------------------------------------------------------------
 
-    //This method will show the manage teams menu
-    private void manageTeamsMenu() {
+    //This method will display the menu to manage teams
+    private void teamMenu() {
         while (true) {
-            ui.printMenu("MANAGE TEAMS",
-                    "Register a team",
-                    "View all teams",
-                    "View available teams",
-                    "Search a team",
-                    "Edit a team",
-                    "Remove a team");
-            int choice = ui.readMenuChoice(6, "Back");
+            System.out.println("\n----- MANAGE TEAMS -----");
+            System.out.println("1. Register a team");
+            System.out.println("2. View all teams");
+            System.out.println("3. View available teams");
+            System.out.println("4. Search a team");
+            System.out.println("5. Edit a team");
+            System.out.println("6. Remove a team");
+            System.out.println("0. Back");
+            int choice = ConsoleUI.readNumber("Select an option: ", 1, 6);
+            if (choice == 0) { return; }
 
-            switch (choice) {
-                case 1 -> ui.runAction(this::registerTeam);
-                case 2 -> ui.runAction(this::viewAllTeams);
-                case 3 -> ui.runAction(this::viewAvailableTeams);
-                case 4 -> ui.runAction(this::searchTeam);
-                case 5 -> ui.runAction(this::editTeam);
-                case 6 -> ui.runAction(this::removeTeam);
-                case 0 -> { return; }
+            try {
+                switch (choice) {
+                    case 1 -> registerTeam();
+                    case 2 -> viewAllTeams();
+                    case 3 -> viewAvailableTeams();
+                    case 4 -> searchTeam();
+                    case 5 -> editTeam();
+                    case 6 -> removeTeam();
+                }
+            } catch (RescueSystemException e) {
+                System.out.println("Error: " + e.getMessage());
             }
+            ConsoleUI.pause();
         }
     }
 
     //This method will allow the coordinator to register a new team
     private void registerTeam() throws RescueSystemException {
-        ui.printSectionTitle("Register a team");
-        ui.printInfo("Enter 0 at any time to exit.");
+        System.out.println("\n----- Register a team (enter 0 at any time to exit) -----");
 
-        //1. Members
-        if (!viewAllMembers()) {
-            ui.printInfo("Add members first, a team needs at least one member.");
+        //Obtain the members of the team
+        viewAllMembers();
+        List<TeamMember> members = new ArrayList<>();
+        while (members.isEmpty()) {
+            String input = ConsoleUI.readLine("\nEnter the member IDs separated by commas (Eg - SM-0001, SM-0002): ");
+            if (input.equals("0")) { return; }
+            try {
+                for (String id : input.split(",")) {
+                    members.add(memberManager.searchMember(id));
+                }
+            } catch (MemberNotFoundException e) {
+                System.out.println(e.getMessage());
+                members.clear();
+            }
+        }
+
+        //Obtain the animal types the team can handle
+        AnimalType[] animalTypes = AnimalType.values();
+        System.out.println("Animal types:");
+        for (int i = 0; i < animalTypes.length; i++) {
+            System.out.println("  " + (i + 1) + ". " + animalTypes[i]);
+        }
+        List<Integer> pickedTypes = ConsoleUI.readNumberList("Enter numbers separated by commas: ", animalTypes.length, false);
+        if (pickedTypes == null) { return; }
+        Set<AnimalType> categories = new HashSet<>();
+        for (int number : pickedTypes) {
+            categories.add(animalTypes[number - 1]);
+        }
+
+        //Obtain the skills of the team using the skills in the equipment type enum
+        List<String> allSkills = EquipmentType.getAllSkills();
+        System.out.println("Rescue skills:");
+        for (int i = 0; i < allSkills.size(); i++) {
+            System.out.println("  " + (i + 1) + ". " + allSkills.get(i));
+        }
+        List<Integer> pickedSkills = ConsoleUI.readNumberList("Enter numbers separated by commas: ", allSkills.size(), false);
+        if (pickedSkills == null) { return; }
+        Set<String> skills = new HashSet<>();
+        for (int number : pickedSkills) {
+            skills.add(allSkills.get(number - 1));
+        }
+
+        //Obtain the equipment of the team (can be left empty)
+        viewAllEquipment();
+        Set<Equipment> equipment = new HashSet<>();
+        while (true) {
+            String input = ConsoleUI.readLine("\nEnter the equipment IDs separated by commas (press Enter for none): ");
+            if (input.equals("0")) { return; }
+            if (input.isBlank()) { break; }
+            try {
+                for (String id : input.split(",")) {
+                    equipment.add(equipmentManager.searchEquipment(id));
+                }
+                break;
+            } catch (EquipmentNotFoundException e) {
+                System.out.println(e.getMessage());
+                equipment.clear();
+            }
+        }
+
+        //Obtain the maximum number of simultaneous incidents
+        int max = ConsoleUI.readNumber("Maximum number of simultaneous incidents: ", 1, 100);
+        if (max == 0) { return; }
+
+        RescueTeam team = teamManager.registerTeam(members, categories, skills, equipment, max);
+        System.out.println("Registration successful. Team ID: " + team.getTeamID());
+    }
+
+    //This method will display all the teams sorted by ID
+    private void viewAllTeams() {
+        if (teamManager.getAllTeams().isEmpty()) {
+            System.out.println("No teams have been registered.");
             return;
         }
-        List<TeamMember> members = ui.readExistingListOrExit(
-                "Enter the member IDs separated by commas (e.g. SM-0001, SM-0002): ", memberManager::searchMember, false);
-        if (members == null) { printCancelled(); return; }
-
-        //2. Animal types
-        Set<AnimalType> categories = ui.readChoicesOrExit("Select the animal types the team can handle",
-                AnimalType.values(), false);
-        if (categories == null) { printCancelled(); return; }
-
-        //3. Skills (the skill words come from the EquipmentType enum)
-        List<String> allSkills = EquipmentType.getAllSkills();
-        List<Integer> skillIndexes = ui.readOptionsOrExit("Select the team's rescue skills", allSkills, false);
-        if (skillIndexes == null) { printCancelled(); return; }
-        Set<String> skills = new HashSet<>();
-        for (int index : skillIndexes) {
-            skills.add(allSkills.get(index));
+        Map<String, RescueTeam> sorted = new TreeMap<>();
+        for (RescueTeam t : teamManager.getAllTeams()) {
+            sorted.put(t.getTeamID(), t);
         }
-
-        //4. Equipment (optional)
-        List<Equipment> equipment = new ArrayList<>();
-        if (viewAllEquipment()) {
-            equipment = ui.readExistingListOrExit("Enter the equipment IDs separated by commas (press Enter for none): ",
-                    equipmentManager::searchEquipment, true);
-            if (equipment == null) { printCancelled(); return; }
-        }
-
-        //5. Maximum number of simultaneous incidents
-        Integer max = ui.readIntOrExit("Maximum number of simultaneous incidents: ", 1, 100);
-        if (max == null) { printCancelled(); return; }
-
-        //Register the team using the team manager
-        RescueTeam team = teamManager.registerTeam(members, categories, skills, new HashSet<>(equipment), max);
-        ui.printSuccess("Registration successful. Team ID: " + team.getTeamID());
+        ConsoleUI.printTeamTable(new ArrayList<>(sorted.values()));
     }
 
-    //This method will show all the teams in a table
-    //Returns false if there are no teams to show
-    private boolean viewAllTeams() {
-        List<RescueTeam> list = new ArrayList<>(teamManager.getAllTeams());
-        if (list.isEmpty()) {
-            ui.printInfo("No teams have been registered.");
-            return false;
-        }
-        list.sort(Comparator.comparing(RescueTeam::getTeamID));
-        ui.printTeamTable("All teams", list);
-        return true;
-    }
-
-    //This method will show only the teams that are available
+    //This method will display all the available teams
     private void viewAvailableTeams() {
         if (teamManager.getAllTeams().isEmpty()) {
-            ui.printInfo("No teams have been registered.");
-            return;
+            System.out.println("No teams have been registered.");
+        } else if (teamManager.getAvailableTeams().isEmpty()) {
+            System.out.println("No teams are available.");
+        } else {
+            ConsoleUI.printTeamTable(teamManager.getAvailableTeams());
         }
-
-        //Get the available teams from the team manager
-        List<RescueTeam> list = new ArrayList<>(teamManager.getAvailableTeams());
-        if (list.isEmpty()) {
-            ui.printInfo("No teams are available.");
-            return;
-        }
-        list.sort(Comparator.comparing(RescueTeam::getTeamID));
-        ui.printTeamTable("Available teams", list);
     }
 
-    //This method will allow the coordinator to search for a team by ID
+    //This method will allow the coordinator to search for a team
     private void searchTeam() {
-        RescueTeam team = ui.readExistingOrExit("Enter the team ID (or 0 to go back): ", teamManager::searchTeam);
-        if (team == null) { return; }
-        ui.printTeamProfile(team);
+        RescueTeam team = readTeam("Enter the team ID (or 0 to go back): ");
+        if (team != null) {
+            ConsoleUI.printTeamProfile(team);
+        }
     }
 
-    //This method will allow the coordinator to choose a team and what to change in it
+    //This method will allow the coordinator to edit a team
     private void editTeam() {
-        if (!viewAllTeams()) { return; }
-
-        RescueTeam team = ui.readExistingOrExit("Which team do you want to edit? Enter the ID (or 0 to go back): ",
-                teamManager::searchTeam);
+        viewAllTeams();
+        RescueTeam team = readTeam("\nWhich team do you want to edit? Enter the ID (or 0 to go back): ");
         if (team == null) { return; }
 
         while (true) {
-            //Show the current profile of the team and the edit options
-            ui.printTeamProfile(team);
-            ui.printMenu("EDIT TEAM " + team.getTeamID() + " - What do you want to update?",
-                    "Add a member",
-                    "Remove a member",
-                    "Add a skill",
-                    "Remove a skill",
-                    "Add an animal type",
-                    "Remove an animal type",
-                    "Add equipment",
-                    "Remove equipment",
-                    "Change maximum simultaneous incidents",
-                    "Set available or unavailable");
-            int choice = ui.readMenuChoice(10, "Back");
+            ConsoleUI.printTeamProfile(team);
+            System.out.println("\n----- EDIT TEAM " + team.getTeamID() + " -----");
+            System.out.println("1. Add a member");
+            System.out.println("2. Remove a member");
+            System.out.println("3. Add a skill");
+            System.out.println("4. Remove a skill");
+            System.out.println("5. Add an animal type");
+            System.out.println("6. Remove an animal type");
+            System.out.println("7. Add equipment");
+            System.out.println("8. Remove equipment");
+            System.out.println("9. Change maximum simultaneous incidents");
+            System.out.println("10. Set available or unavailable");
+            System.out.println("0. Back");
+            int choice = ConsoleUI.readNumber("Select an option: ", 1, 10);
             if (choice == 0) { return; }
 
             try {
-                //Run the selected edit
-                boolean changed = switch (choice) {
-                    case 1 -> addTeamMember(team);
-                    case 2 -> removeTeamMember(team);
-                    case 3 -> addTeamSkill(team);
-                    case 4 -> removeTeamSkill(team);
-                    case 5 -> addTeamAnimalType(team);
-                    case 6 -> removeTeamAnimalType(team);
-                    case 7 -> addTeamEquipment(team);
-                    case 8 -> removeTeamEquipment(team);
-                    case 9 -> changeTeamMaxIncidents(team);
-                    case 10 -> changeTeamAvailability(team);
-                    default -> false;
-                };
-
-                if (changed) {
-                    //The team methods only change the object, so the teams are saved here
-                    teamManager.saveAll();
-                    ui.printSuccess("Team " + team.getTeamID() + " updated.");
-                } else {
-                    printCancelled();
+                switch (choice) {
+                    case 1 -> {
+                        viewAllMembers();
+                        TeamMember member = readMember("Member ID to add (or 0 to go back): ");
+                        if (member == null) { continue; }
+                        team.addMember(member);
+                    }
+                    case 2 -> {
+                        TeamMember member = readMember("Member ID to remove (or 0 to go back): ");
+                        if (member == null) { continue; }
+                        team.removeMember(member);
+                    }
+                    case 3 -> {
+                        List<String> allSkills = EquipmentType.getAllSkills();
+                        for (int i = 0; i < allSkills.size(); i++) {
+                            System.out.println("  " + (i + 1) + ". " + allSkills.get(i));
+                        }
+                        int skill = ConsoleUI.readNumber("Skill to add: ", 1, allSkills.size());
+                        if (skill == 0) { continue; }
+                        team.addSkill(allSkills.get(skill - 1));
+                    }
+                    case 4 -> {
+                        String skill = ConsoleUI.readLine("Skill to remove (or 0 to go back): ");
+                        if (skill.equals("0")) { continue; }
+                        team.removeSkill(skill);
+                    }
+                    case 5, 6 -> {
+                        AnimalType[] animalTypes = AnimalType.values();
+                        for (int i = 0; i < animalTypes.length; i++) {
+                            System.out.println("  " + (i + 1) + ". " + animalTypes[i]);
+                        }
+                        int type = ConsoleUI.readNumber("Animal type: ", 1, animalTypes.length);
+                        if (type == 0) { continue; }
+                        if (choice == 5) {
+                            team.addAnimalCategory(animalTypes[type - 1]);
+                        } else {
+                            team.removeAnimalCategory(animalTypes[type - 1]);
+                        }
+                    }
+                    case 7 -> {
+                        viewAllEquipment();
+                        Equipment equipment = readEquipment("Equipment ID to add (or 0 to go back): ");
+                        if (equipment == null) { continue; }
+                        team.addEquipment(equipment);
+                    }
+                    case 8 -> {
+                        Equipment equipment = readEquipment("Equipment ID to remove (or 0 to go back): ");
+                        if (equipment == null) { continue; }
+                        team.removeEquipment(equipment);
+                    }
+                    case 9 -> {
+                        int max = ConsoleUI.readNumber("New maximum simultaneous incidents: ", 1, 100);
+                        if (max == 0) { continue; }
+                        team.setMaxSimulIncidents(max);
+                    }
+                    case 10 -> {
+                        System.out.println("1. Available");
+                        System.out.println("2. Unavailable");
+                        int status = ConsoleUI.readNumber("Choice: ", 1, 2);
+                        if (status == 0) { continue; }
+                        if (status == 1) {
+                            team.markAvailable();
+                        } else {
+                            List<String> active = team.markUnavailable();
+                            if (!active.isEmpty()) {
+                                System.out.println("Note: the team is still handling " + active + " but will not get new incidents.");
+                            }
+                        }
+                    }
                 }
+
+                //Save the edited team to the CSV file
+                teamManager.saveAll();
+                System.out.println("Team " + team.getTeamID() + " updated.");
             } catch (RescueSystemException e) {
-                ui.printError(e.getMessage());
-            }
-            ui.pause();
-        }
-    }
-
-    //Methods which are used to edit a team
-    //Each edit method returns false if the user entered 0
-
-    //This method will add a member to the team
-    private boolean addTeamMember(RescueTeam team) throws RescueSystemException {
-        viewAllMembers();
-        TeamMember member = ui.readExistingOrExit("Member ID to add (or 0 to go back): ", memberManager::searchMember);
-        if (member == null) { return false; }
-        team.addMember(member);
-        return true;
-    }
-
-    //This method will remove a member from the team
-    private boolean removeTeamMember(RescueTeam team) throws RescueSystemException {
-        TeamMember member = ui.readExistingOrExit("Member ID to remove (or 0 to go back): ", memberManager::searchMember);
-        if (member == null) { return false; }
-        team.removeMember(member);
-        return true;
-    }
-
-    //This method will add a skill to the team
-    private boolean addTeamSkill(RescueTeam team) throws RescueSystemException {
-        List<String> allSkills = EquipmentType.getAllSkills();
-        Integer index = ui.readOptionOrExit("Select the skill to add", allSkills);
-        if (index == null) { return false; }
-        team.addSkill(allSkills.get(index));
-        return true;
-    }
-
-    //This method will remove a skill from the team
-    private boolean removeTeamSkill(RescueTeam team) throws RescueSystemException {
-        List<String> skills = new ArrayList<>(team.getSkills());
-        skills.sort(null);
-        Integer index = ui.readOptionOrExit("Select the skill to remove", skills);
-        if (index == null) { return false; }
-        team.removeSkill(skills.get(index));
-        return true;
-    }
-
-    //This method will add an animal type that the team can handle
-    private boolean addTeamAnimalType(RescueTeam team) throws RescueSystemException {
-        AnimalType type = ui.readChoiceOrExit("Select the animal type to add", AnimalType.values());
-        if (type == null) { return false; }
-        team.addAnimalCategory(type);
-        return true;
-    }
-
-    //This method will remove an animal type from the team
-    private boolean removeTeamAnimalType(RescueTeam team) throws RescueSystemException {
-        AnimalType type = ui.readChoiceOrExit("Select the animal type to remove", AnimalType.values());
-        if (type == null) { return false; }
-        team.removeAnimalCategory(type);
-        return true;
-    }
-
-    //This method will add equipment to the team
-    private boolean addTeamEquipment(RescueTeam team) throws RescueSystemException {
-        viewAllEquipment();
-        Equipment equipment = ui.readExistingOrExit("Equipment ID to add (or 0 to go back): ", equipmentManager::searchEquipment);
-        if (equipment == null) { return false; }
-        team.addEquipment(equipment);
-        return true;
-    }
-
-    //This method will remove equipment from the team
-    private boolean removeTeamEquipment(RescueTeam team) throws RescueSystemException {
-        Equipment equipment = ui.readExistingOrExit("Equipment ID to remove (or 0 to go back): ", equipmentManager::searchEquipment);
-        if (equipment == null) { return false; }
-        team.removeEquipment(equipment);
-        return true;
-    }
-
-    //This method will change the maximum number of simultaneous incidents of the team
-    private boolean changeTeamMaxIncidents(RescueTeam team) throws RescueSystemException {
-        Integer max = ui.readIntOrExit("New maximum simultaneous incidents: ", 1, 100);
-        if (max == null) { return false; }
-        team.setMaxSimulIncidents(max);
-        return true;
-    }
-
-    //This method will set the team as available or unavailable
-    private boolean changeTeamAvailability(RescueTeam team) {
-        Integer option = ui.readOptionOrExit("Set the team as", List.of("Available", "Unavailable"));
-        if (option == null) { return false; }
-
-        if (option == 0) {
-            team.markAvailable();
-        } else {
-            //Warn the coordinator if the team is still handling incidents
-            List<String> active = team.markUnavailable();
-            if (!active.isEmpty()) {
-                ui.printWarning("The team is still handling " + String.join(", ", active)
-                        + ". It will not receive new incidents.");
+                System.out.println("Error: " + e.getMessage());
             }
         }
-        return true;
     }
 
     //This method will allow the coordinator to remove a team
     private void removeTeam() throws RescueSystemException {
-        if (!viewAllTeams()) { return; }
+        viewAllTeams();
+        RescueTeam team = readTeam("\nWhich team do you want to remove? Enter the ID (or 0 to go back): ");
+        if (team == null || !confirmDelete()) { return; }
 
-        RescueTeam team = ui.readExistingOrExit("Which team do you want to remove? Enter the ID (or 0 to go back): ",
-                teamManager::searchTeam);
-        if (team == null) { return; }
-
-        if (!confirmDelete()) { return; }
-
-        //The manager stops a team with active incidents from being removed
+        //A team with active incidents can not be removed
         teamManager.removeTeam(team.getTeamID());
-        ui.printSuccess("Team " + team.getTeamID() + " removed.");
+        System.out.println("Team " + team.getTeamID() + " removed.");
     }
 
-    //5. Manage incidents
+    // ---------------------------------------------------------------------------------
+    // Manage incidents
+    // ---------------------------------------------------------------------------------
 
-    //This method will show the manage incidents menu
-    private void manageIncidentsMenu() {
+    //This method will display the menu to manage incidents
+    private void incidentMenu() {
         while (true) {
-            ui.printMenu("MANAGE INCIDENTS",
-                    "View all incidents",
-                    "View pending incidents",
-                    "Search an incident",
-                    "Assign a team to an incident",
-                    "Cancel an incident");
-            int choice = ui.readMenuChoice(5, "Back");
+            System.out.println("\n----- MANAGE INCIDENTS -----");
+            System.out.println("1. View all incidents");
+            System.out.println("2. View pending incidents");
+            System.out.println("3. Search an incident");
+            System.out.println("4. Assign a team to an incident");
+            System.out.println("5. Cancel an incident");
+            System.out.println("0. Back");
+            int choice = ConsoleUI.readNumber("Select an option: ", 1, 5);
+            if (choice == 0) { return; }
 
-            switch (choice) {
-                case 1 -> ui.runAction(this::viewAllIncidents);
-                case 2 -> ui.runAction(this::viewPendingIncidents);
-                case 3 -> ui.runAction(this::searchIncident);
-                case 4 -> ui.runAction(this::assignTeam);
-                case 5 -> ui.runAction(this::cancelIncident);
-                case 0 -> { return; }
+            try {
+                switch (choice) {
+                    case 1 -> viewAllIncidents();
+                    case 2 -> viewPendingIncidents();
+                    case 3 -> searchIncident();
+                    case 4 -> assignTeam();
+                    case 5 -> cancelIncident();
+                }
+            } catch (RescueSystemException e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+            ConsoleUI.pause();
+        }
+    }
+
+    //This method will display all the incidents according to priority
+    private void viewAllIncidents() {
+        List<RescueIncident> incidents = new ArrayList<>(incidentManager.getAllIncidents());
+        if (incidents.isEmpty()) {
+            System.out.println("No incidents recorded.");
+            return;
+        }
+        ConsoleUI.sortByPriority(incidents);
+        ConsoleUI.printIncidentTable(incidents);
+    }
+
+    //This method will display all the pending incidents (already sorted by the incident manager)
+    private void viewPendingIncidents() {
+        List<RescueIncident> pending = incidentManager.getAllPendingIncidents();
+        if (pending.isEmpty()) {
+            System.out.println("There are no incidents pending assignment.");
+            return;
+        }
+        ConsoleUI.printIncidentTable(pending);
+    }
+
+    //This method will allow the coordinator to search for an incident
+    private void searchIncident() {
+        while (true) {
+            String id = ConsoleUI.readLine("Enter the incident ID (or 0 to go back): ");
+            if (id.equals("0")) { return; }
+            try {
+                ConsoleUI.printIncidentDetails(incidentManager.searchIncident(id));
+                return;
+            } catch (RescueSystemException e) {
+                System.out.println(e.getMessage());
             }
         }
     }
 
-    //This method will show every incident, highest priority first
-    private void viewAllIncidents() {
-        List<RescueIncident> list = ui.sortByPriority(incidentManager.getAllIncidents());
-        if (list.isEmpty()) {
-            ui.printInfo("No incidents recorded.");
-            return;
-        }
-        ui.printIncidentTable("All incidents", list);
-    }
-
-    //This method will show the incidents that are pending assignment
-    private void viewPendingIncidents() {
-        List<RescueIncident> list = incidentManager.getAllPendingIncidents();
-        if (list.isEmpty()) {
-            ui.printInfo("There are no incidents pending assignment.");
-            return;
-        }
-        ui.printIncidentTable("Pending assignment", list);
-    }
-
-    //This method will allow the coordinator to search for an incident by ID
-    private void searchIncident() {
-        RescueIncident incident = ui.readExistingOrExit("Enter the incident ID (or 0 to go back): ",
-                incidentManager::searchIncident);
-        if (incident == null) { return; }
-        ui.printIncidentDetails(incident);
-    }
-
-    //This method will allow the coordinator to pick a pending incident and then assign one of the suitable teams
+    //This method will allow the coordinator to assign a suitable team to a pending incident
     private void assignTeam() throws RescueSystemException {
         List<RescueIncident> pending = incidentManager.getAllPendingIncidents();
         if (pending.isEmpty()) {
-            ui.printInfo("There are no incidents pending assignment.");
+            System.out.println("There are no incidents pending assignment.");
             return;
         }
-        ui.printIncidentTable("Pending assignment", pending);
+        ConsoleUI.printIncidentTable(pending);
 
-        //Select a pending incident
-        RescueIncident incident = readIncidentFrom(pending, "Enter the incident ID to assign (or 0 to go back): ",
-                "Incident is not in the pending list.");
-        if (incident == null) { return; }
+        //Obtain the pending incident that is being assigned
+        RescueIncident incident = null;
+        while (incident == null) {
+            String id = ConsoleUI.readLine("\nEnter the incident ID to assign (or 0 to go back): ").toUpperCase();
+            if (id.equals("0")) { return; }
+            for (RescueIncident i : pending) {
+                if (i.getIncidentID().equals(id)) {
+                    incident = i;
+                }
+            }
+            if (incident == null) {
+                System.out.println("Incident is not in the pending list. Re-enter the incident ID or enter 0 to go back.");
+            }
+        }
 
-        //Find the suitable teams, already sorted from the most to the least suitable
+        //Find all the suitable teams sorted from the most to the least suitable
         List<RescueTeam> suitable = teamMatcher.matchTeams(incident.getIncidentID());
         if (suitable.isEmpty()) {
-            ui.printWarning("No suitable teams are found. The incident remains in Pending Assignment.");
+            System.out.println("No suitable teams are found. The incident remains in Pending Assignment.");
             return;
         }
-        ui.printTeamTable("Suitable teams for " + incident.getIncidentID() + " (most suitable first)", suitable);
+        System.out.println("\nSuitable teams (most suitable first):");
+        ConsoleUI.printTeamTable(suitable);
 
-        //Select one of the suitable teams
-        RescueTeam team = readTeamFrom(suitable, "Enter the team ID to assign (or 0 to go back): ");
-        if (team == null) { return; }
+        //Obtain the team that is being assigned
+        RescueTeam team = null;
+        while (team == null) {
+            String id = ConsoleUI.readLine("\nEnter the team ID to assign (or 0 to go back): ").toUpperCase();
+            if (id.equals("0")) { return; }
+            for (RescueTeam t : suitable) {
+                if (t.getTeamID().equals(id)) {
+                    team = t;
+                }
+            }
+            if (team == null) {
+                System.out.println("Team is not in the suitable teams list. Re-enter the team ID or enter 0 to go back.");
+            }
+        }
 
-        //Assign the selected team to the incident
         incidentManager.assignIncident(suitable, team.getTeamID(), incident.getIncidentID());
-        ui.printSuccess("Team assigned successfully.");
+        System.out.println("Team assigned successfully.");
     }
 
-    //This method will allow the coordinator to cancel an incident
-    //Only incidents that are pending or assigned can be cancelled
+    //This method will allow the coordinator to cancel a pending or assigned incident
     private void cancelIncident() throws RescueSystemException {
-        //Get the incidents that are still open
+        //Only pending and assigned incidents can be cancelled
         List<RescueIncident> open = new ArrayList<>();
         for (RescueIncident i : incidentManager.getAllIncidents()) {
             if (i.getStatus() == IncidentStatus.PENDING_ASSIGNMENT || i.getStatus() == IncidentStatus.ASSIGNED) {
@@ -779,208 +776,178 @@ public class RescueCoordinatorMenu {
             }
         }
         if (open.isEmpty()) {
-            ui.printInfo("There are no incidents that can be cancelled.");
+            System.out.println("There are no incidents that can be cancelled.");
             return;
         }
-        open = ui.sortByPriority(open);
-        ui.printIncidentTable("Incidents that can be cancelled", open);
+        ConsoleUI.sortByPriority(open);
+        ConsoleUI.printIncidentTable(open);
 
-        RescueIncident incident = readIncidentFrom(open, "Enter the incident ID to cancel (or 0 to go back): ",
-                "Incident is not in the list above.");
-        if (incident == null) { return; }
+        //Obtain the incident that is being cancelled
+        RescueIncident incident = null;
+        while (incident == null) {
+            String id = ConsoleUI.readLine("\nEnter the incident ID to cancel (or 0 to go back): ").toUpperCase();
+            if (id.equals("0")) { return; }
+            for (RescueIncident i : open) {
+                if (i.getIncidentID().equals(id)) {
+                    incident = i;
+                }
+            }
+            if (incident == null) {
+                System.out.println("Incident is not in the list above. Re-enter the incident ID or enter 0 to go back.");
+            }
+        }
 
-        //Ask the coordinator to confirm the cancellation
-        Boolean sure = ui.readYesNoOrExit("Are you sure you want to cancel it? (Y/N): ");
-        if (sure == null || !sure) { printCancelled(); return; }
+        String sure = ConsoleUI.readYesNo("Are you sure you want to cancel it? (Y/N): ");
+        if (!sure.equals("Y")) {
+            System.out.println("Nothing was changed.");
+            return;
+        }
 
-        //The manager also frees the team's workload if the incident was assigned
+        //Cancel the incident and remove it from the team if it was assigned
         incidentManager.cancelIncident(incident.getIncidentID());
-        ui.printSuccess("Incident " + incident.getIncidentID() + " cancelled.");
+        System.out.println("Incident " + incident.getIncidentID() + " cancelled.");
     }
 
-    //6. Generate incident report
+    // ---------------------------------------------------------------------------------
+    // Report and concurrency
+    // ---------------------------------------------------------------------------------
 
-    //This method will save a report of the incidents to the reports folder
-    private void generateReport() throws RescueSystemException {
+    //This method will generate a report of all the incidents and save it in the reports folder
+    private void generateReport() {
         if (incidentManager.getAllIncidents().isEmpty()) {
-            ui.printInfo("No incidents have been recorded.");
+            System.out.println("No incidents have been recorded.");
             return;
         }
 
         try {
-            //Generate the report and show where it was saved
             new GenerateIncidentReport(incidentManager).generateReport();
-            ui.printSuccess("Report saved to " + findLatestReport());
-        } catch (IOException e) {
-            ui.printError("Report generation failed: " + e.getMessage());
+            System.out.println("Report saved in the reports folder.");
+        } catch (RescueSystemException | IOException e) {
+            System.out.println("Error: Report generation failed - " + e.getMessage());
         }
     }
 
-    //This method will find the newest file in the reports folder (the report that was just saved)
-    private String findLatestReport() throws IOException {
-        Path folder = Path.of("reports");
-        try (Stream<Path> files = Files.list(folder)) {
-            return files.max(Comparator.comparing(p -> p.toFile().lastModified()))
-                    .map(p -> p.toAbsolutePath().toString())
-                    .orElse(folder.toAbsolutePath().toString());
-        }
-    }
-
-    //7. Concurrent processing
-
-    //This method will show the concurrent processing menu
+    //This method will display the concurrent processing menu
     private void concurrencyMenu() {
         while (true) {
-            ui.printMenu("CONCURRENT PROCESSING",
-                    "Recalculate the priority of all pending incidents",
-                    "Find suitable teams for all pending incidents");
-            int choice = ui.readMenuChoice(2, "Back");
+            System.out.println("\n----- CONCURRENT PROCESSING -----");
+            System.out.println("1. Recalculate the priority of all pending incidents");
+            System.out.println("2. Find suitable teams for all pending incidents");
+            System.out.println("0. Back");
+            int choice = ConsoleUI.readNumber("Select an option: ", 1, 2);
+            if (choice == 0) { return; }
 
-            switch (choice) {
-                case 1 -> ui.runAction(this::classifyAll);
-                case 2 -> ui.runAction(this::findTeamsForAll);
-                case 0 -> { return; }
+            if (incidentManager.getAllPendingIncidents().isEmpty()) {
+                System.out.println("There are no pending incidents.");
+                ConsoleUI.pause();
+                continue;
             }
-        }
-    }
 
-    //This method will recalculate the priority of all pending incidents at the same time using threads
-    private void classifyAll() throws RescueSystemException {
-        if (incidentManager.getAllPendingIncidents().isEmpty()) {
-            ui.printInfo("There are no pending incidents to classify.");
-            return;
-        }
-
-        ui.printSectionTitle("Classifying priorities using threads");
-        try {
-            //Classify the priorities of the pending incidents using threads
-            List<PriorityResult> results = concurrentProcessor.classifyPriorities();
-
-            List<String[]> rows = new ArrayList<>();
-            for (PriorityResult r : results) {
-                rows.add(new String[] { r.incidentID(), String.valueOf(r.score()), ui.colourPriority(r.level()) });
-            }
-            ui.printTable("Priority results", new String[] { "Incident ID", "Score", "Priority" }, rows);
-            ui.printSuccess(results.size() + " incident(s) classified.");
-
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            ui.printError("The processing was interrupted.");
-        }
-    }
-
-    //This method will find the suitable teams for all pending incidents at the same time using threads
-    private void findTeamsForAll() {
-        if (incidentManager.getAllPendingIncidents().isEmpty()) {
-            ui.printInfo("There are no pending incidents.");
-            return;
-        }
-
-        ui.printSectionTitle("Searching for teams using threads");
-        try {
-            //Search for the suitable teams of each pending incident using threads
-            Map<String, List<RescueTeam>> results = concurrentProcessor.findTeams();
-
-            List<String[]> rows = new ArrayList<>();
-            for (Map.Entry<String, List<RescueTeam>> entry : results.entrySet()) {
-                List<String> ids = new ArrayList<>();
-                for (RescueTeam t : entry.getValue()) {
-                    ids.add(t.getTeamID());
+            try {
+                if (choice == 1) {
+                    //Calculate the priorities of all pending incidents at the same time
+                    List<PriorityResult> results = concurrentProcessor.classifyPriorities();
+                    System.out.println();
+                    for (PriorityResult r : results) {
+                        System.out.println(r.incidentID() + " - score " + r.score() + " - " + r.level());
+                    }
+                    System.out.println(results.size() + " incident(s) classified.");
+                } else {
+                    //Find suitable teams for all pending incidents at the same time
+                    Map<String, List<RescueTeam>> results = concurrentProcessor.findTeams();
+                    System.out.println();
+                    for (String incidentID : results.keySet()) {
+                        List<String> teamIDs = new ArrayList<>();
+                        for (RescueTeam t : results.get(incidentID)) {
+                            teamIDs.add(t.getTeamID());
+                        }
+                        System.out.println(incidentID + " - " + (teamIDs.isEmpty() ? "no suitable teams" : teamIDs));
+                    }
                 }
-                //Show a message if no suitable teams were found for the incident
-                String teams = ids.isEmpty() ? ui.colour(ConsoleUI.YELLOW, "None - stays pending") : String.join(", ", ids);
-                rows.add(new String[] { entry.getKey(), teams });
+            } catch (RescueSystemException | InterruptedException e) {
+                System.out.println("Error: " + e.getMessage());
             }
-            ui.printTable("Suitable teams (most suitable first)", new String[] { "Incident ID", "Suitable teams" }, rows);
-            ui.printSuccess(results.size() + " incident(s) searched.");
-
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            ui.printError("The processing was interrupted.");
+            ConsoleUI.pause();
         }
     }
 
-    //Helper methods
+    // ---------------------------------------------------------------------------------
+    // Helper methods
+    // ---------------------------------------------------------------------------------
 
-    //This method will show the fields as 1 - Name, 2 - Phone ... and return the selected number (null if 0)
-    private Integer readAttribute(List<String> fields) {
-        System.out.println();
-        System.out.println("  What do you want to edit?");
-        for (int i = 0; i < fields.size(); i++) {
-            System.out.println("    " + (i + 1) + " - " + fields.get(i));
-        }
-        return ui.readIntOrExit("Choice: ", 1, fields.size());
-    }
-
-    //This method will read the new value and check it against the format of the selected field
-    //1 = name, 2 = phone, 3 = email, 4 = role (the same numbers the managers use)
-    private String readAttributeValue(int attribute) {
-        return switch (attribute) {
-            case 1 -> ui.readValidOrExit("New name: ", ConsoleUI.NAME_FORMAT, "Name must contain only letters.");
-            case 2 -> ui.readValidOrExit("New phone (07XXXXXXXX): ", ConsoleUI.PHONE_FORMAT, "Enter a valid phone number (e.g. 0771234567).");
-            case 3 -> ui.readValidOrExit("New email: ", ConsoleUI.EMAIL_FORMAT, "Enter a valid email (e.g. name@example.com).");
-            default -> ui.readValidOrExit("New role: ", ConsoleUI.NAME_FORMAT, "Role must contain only letters.");
-        };
-    }
-
-    //This method will ask for an incident ID until it is one of the given incidents (null if the user entered 0)
-    private RescueIncident readIncidentFrom(List<RescueIncident> incidents, String prompt, String notFoundMessage) {
-        while (true) {
-            String id = ui.readLine(prompt).toUpperCase();
-            if (id.equals(ConsoleUI.EXIT)) { return null; }
-
-            for (RescueIncident i : incidents) {
-                if (i.getIncidentID().equals(id)) { return i; }
-            }
-            ui.printError(notFoundMessage + " Re-enter the incident ID or enter 0 to go back.");
+    //This method will obtain the new value of the selected field and validate it
+    //1 - name, 2 - phone, 3 - email, 4 - role (same numbers as the managers)
+    private String readNewValue(int attribute) {
+        if (attribute == 1) {
+            return ConsoleUI.readText("New name: ", NAME_FORMAT, "Name must contain only letters.");
+        } else if (attribute == 2) {
+            return ConsoleUI.readText("New phone (07XXXXXXXX): ", PHONE_FORMAT, "Enter a valid phone number (Eg - 0771234567).");
+        } else if (attribute == 3) {
+            return ConsoleUI.readText("New email: ", EMAIL_FORMAT, "Enter a valid email (Eg - name@example.com).");
+        } else {
+            return ConsoleUI.readText("New role: ", NAME_FORMAT, "Role must contain only letters.");
         }
     }
 
-    //This method will ask for a team ID until it is one of the given teams (null if the user entered 0)
-    private RescueTeam readTeamFrom(List<RescueTeam> teams, String prompt) {
-        while (true) {
-            String id = ui.readLine(prompt).toUpperCase();
-            if (id.equals(ConsoleUI.EXIT)) { return null; }
-
-            for (RescueTeam t : teams) {
-                if (t.getTeamID().equals(id)) { return t; }
-            }
-            ui.printError("Team is not in the suitable teams list. Re-enter the team ID or enter 0 to go back.");
-        }
-    }
-
-    //This method will ask the coordinator to confirm before deleting
+    //This method will ask the coordinator to confirm before removing
     private boolean confirmDelete() {
-        Boolean sure = ui.readYesNoOrExit("Are you sure you want to delete it? (Y/N): ");
-        if (sure == null || !sure) {
-            printCancelled();
+        String sure = ConsoleUI.readYesNo("Are you sure you want to delete it? (Y/N): ");
+        if (!sure.equals("Y")) {
+            System.out.println("Nothing was changed.");
             return false;
         }
         return true;
     }
 
-    //This method will tell the user that the task was cancelled
-    private void printCancelled() {
-        ui.printInfo("Cancelled. Nothing was changed.");
-    }
-
-    //This method will find which team a member belongs to
-    private String findTeamOfMember(TeamMember member) {
-        for (RescueTeam t : teamManager.getAllTeams()) {
-            if (t.findMember(member) != null) {
-                return t.getTeamID();
+    //This method will ask for a coordinator ID until it is found (null if the user entered 0)
+    private RescueCoordinator readCoordinator(String prompt) {
+        while (true) {
+            String id = ConsoleUI.readLine(prompt);
+            if (id.equals("0")) { return null; }
+            try {
+                return coordinatorManager.searchRescueCoordinator(id);
+            } catch (CoordinatorNotFoundException e) {
+                System.out.println(e.getMessage());
             }
         }
-        return "Not in a team";
     }
 
-    //This method will find which team an equipment item belongs to
-    private String findTeamOfEquipment(Equipment equipment) {
-        for (RescueTeam t : teamManager.getAllTeams()) {
-            if (t.findEquipment(equipment) != null) {
-                return t.getTeamID();
+    //This method will ask for a member ID until it is found (null if the user entered 0)
+    private TeamMember readMember(String prompt) {
+        while (true) {
+            String id = ConsoleUI.readLine(prompt);
+            if (id.equals("0")) { return null; }
+            try {
+                return memberManager.searchMember(id);
+            } catch (MemberNotFoundException e) {
+                System.out.println(e.getMessage());
             }
         }
-        return "Not in a team";
+    }
+
+    //This method will ask for an equipment ID until it is found (null if the user entered 0)
+    private Equipment readEquipment(String prompt) {
+        while (true) {
+            String id = ConsoleUI.readLine(prompt);
+            if (id.equals("0")) { return null; }
+            try {
+                return equipmentManager.searchEquipment(id);
+            } catch (EquipmentNotFoundException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    //This method will ask for a team ID until it is found (null if the user entered 0)
+    private RescueTeam readTeam(String prompt) {
+        while (true) {
+            String id = ConsoleUI.readLine(prompt);
+            if (id.equals("0")) { return null; }
+            try {
+                return teamManager.searchTeam(id);
+            } catch (TeamNotFoundException e) {
+                System.out.println(e.getMessage());
+            }
+        }
     }
 }
