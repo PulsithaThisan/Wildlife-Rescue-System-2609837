@@ -25,6 +25,7 @@ import wildliferescue.model.enums.RiskLevel;
 import wildliferescue.service.IncidentManager;
 import wildliferescue.service.PriorityClassifier;
 import wildliferescue.service.TeamManager;
+import wildliferescue.service.TeamMatcher;
 
 class ConcurrentProcessorTest {
 
@@ -171,5 +172,36 @@ class ConcurrentProcessorTest {
                 new ConcurrentProcessor(incidentManager, teamManager).findTeams();
 
         assertEquals(List.of(compatible), results.get(incident.getIncidentID()));
+    }
+
+    @Test
+    void matchTaskReturnsSuitableTeamsForAnIncident() throws Exception {
+        RescueTeam compatible = teamManager.registerTeam(
+                List.of(TestFixtures.member("M1")),
+                Set.of(AnimalType.BIRD),
+                Set.of("capture"),
+                Set.of(TestFixtures.equipment("E1", EquipmentType.NET)),
+                2);
+        RescueIncident incident = incidentManager.reportIncident(
+                AnimalType.BIRD, AnimalCondition.INJURED, "Park", RiskLevel.HIGH,
+                1, true, Set.of(EquipmentType.NET), reporter());
+
+        List<RescueTeam> matches = new MatchTask(
+                new TeamMatcher(incidentManager, teamManager), incident).call();
+
+        assertEquals(List.of(compatible), matches);
+    }
+
+    @Test
+    void processorReturnsEmptyTeamSearchMapWhenNoPendingIncidentsExist() throws Exception {
+        RescueIncident incident = incidentManager.reportIncident(
+                AnimalType.BIRD, AnimalCondition.INJURED, "Park", RiskLevel.HIGH,
+                1, true, Set.of(), reporter());
+        incident.setStatus(wildliferescue.model.enums.IncidentStatus.CANCELED);
+
+        Map<String, List<RescueTeam>> results =
+                new ConcurrentProcessor(incidentManager, teamManager).findTeams();
+
+        assertTrue(results.isEmpty());
     }
 }
