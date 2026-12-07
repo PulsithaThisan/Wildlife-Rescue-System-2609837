@@ -1,148 +1,145 @@
 package wildliferescue.ui;
 
-//Importing the relavent codes and libraries
+//Importing the relevant java libraries
 import java.util.ArrayList;
 import java.util.List;
 
 import wildliferescue.exception.RescueSystemException;
+import wildliferescue.exception.TeamNotFoundException;
 import wildliferescue.model.RescueIncident;
 import wildliferescue.model.RescueTeam;
 import wildliferescue.service.IncidentManager;
 import wildliferescue.service.TeamManager;
 
-//This class holds every function of a rescue team
-//Entering 0 at a prompt returns the team to the rescue team menu
+//This class holds all the functions a rescue team is able to do
+//If the user enters 0 the current task is cancelled and the user is sent back to the menu
 public class RescueTeamMenu {
 
-    //Defining the variables (the shared console helpers and the managers used by the team)
-    private final ConsoleUI ui;
+    //Initializing the variables
     private final TeamManager teamManager;
     private final IncidentManager incidentManager;
 
-    //The team that is currently logged in
+    //Stores the team that is currently logged in
     private RescueTeam loggedInTeam;
 
     //Constructor for the rescue team menu
-    public RescueTeamMenu(ConsoleUI ui, TeamManager teamManager, IncidentManager incidentManager) {
-        this.ui = ui;
+    public RescueTeamMenu(TeamManager teamManager, IncidentManager incidentManager) {
         this.teamManager = teamManager;
         this.incidentManager = incidentManager;
     }
 
-    //This method will allow a team to log in with their team ID and then open the team menu
+    //This method will allow a team to log in using the team ID
     public void start() {
-        ui.printSectionTitle("Rescue team login");
+        System.out.println("\n----- Rescue team login -----");
 
         while (true) {
-            String id = ui.readLine("Enter your team ID (e.g. TEAM-0001) or 0 to go back: ");
-            //Go back to the main menu if 0 is entered
-            if (id.equals(ConsoleUI.EXIT)) { return; }
-
+            String id = ConsoleUI.readLine("Enter your team ID (Eg - TEAM-0001) or 0 to go back: ");
+            if (id.equals("0")) { return; }
             try {
-                //Search for the team and open the team menu if it is found
                 loggedInTeam = teamManager.searchTeam(id);
-                ui.printSuccess("Welcome, team " + loggedInTeam.getTeamID() + "!");
-                teamMenu();
-                return;
-            } catch (RescueSystemException e) {
-                ui.printError(e.getMessage());
+                break;
+            } catch (TeamNotFoundException e) {
+                System.out.println(e.getMessage());
             }
         }
+
+        System.out.println("Welcome, team " + loggedInTeam.getTeamID() + "!");
+        teamMenu();
     }
 
-    //This method will show the team menu and run the option selected by the team
+    //This method will display the rescue team menu
     private void teamMenu() {
         while (true) {
-            ui.printMenu("RESCUE TEAM  [" + loggedInTeam.getTeamID() + "]",
-                    "View my team profile",
-                    "View assigned incidents",
-                    "Mark an incident as completed");
-            int choice = ui.readMenuChoice(3, "Logout");
+            System.out.println("\n------------------ RESCUE TEAM (" + loggedInTeam.getTeamID() + ") ------------------");
+            System.out.println("1. View my team profile");
+            System.out.println("2. View assigned incidents");
+            System.out.println("3. Mark an incident as completed");
+            System.out.println("0. Logout");
+            int choice = ConsoleUI.readNumber("Select an option: ", 1, 3);
 
-            switch (choice) {
-                case 1 -> ui.printTeamProfile(loggedInTeam);
-                case 2 -> ui.runAction(this::viewAssignedIncidents);
-                case 3 -> ui.runAction(this::markIncidentsComplete);
-                case 0 -> {
-                    ui.printSuccess("Logged out.");
-                    return;
+            try {
+                switch (choice) {
+                    case 1 -> ConsoleUI.printTeamProfile(loggedInTeam);
+                    case 2 -> viewAssignedIncidents();
+                    case 3 -> markIncidentsComplete();
+                    case 0 -> {
+                        System.out.println("Logged out.");
+                        return;
+                    }
                 }
+            } catch (RescueSystemException e) {
+                System.out.println("Error: " + e.getMessage());
             }
         }
     }
 
-    //This method will show the team's incidents and allow the team to view them one at a time
+    //This method will allow the team to view the incidents assigned to them
     private void viewAssignedIncidents() throws RescueSystemException {
-        //Get the incidents assigned to the logged in team
         List<RescueIncident> assigned = getAssignedIncidents();
         if (assigned.isEmpty()) {
-            ui.printInfo("No incidents were assigned.");
+            System.out.println("No incidents were assigned.");
             return;
         }
-        ui.printIncidentTable("Assigned incidents", assigned);
+
+        System.out.println("\nAssigned incidents:");
+        ConsoleUI.printIncidentTable(assigned);
 
         while (true) {
-            RescueIncident incident = readAssignedIncident("Enter an incident ID to view (or 0 to go back): ");
-            if (incident == null) { return; }
+            //Obtain an incident that is assigned to the team
+            String id = ConsoleUI.readLine("\nEnter an incident ID to view (or 0 to go back): ").toUpperCase();
+            if (id.equals("0")) { return; }
+            if (!loggedInTeam.getActiveIncidents().contains(id)) {
+                System.out.println("Incident is not in your assigned list. Re-enter an incident ID or enter 0 to go back.");
+                continue;
+            }
 
-            //Show the details of the selected incident
-            ui.printIncidentDetails(incident);
+            ConsoleUI.printIncidentDetails(incidentManager.searchIncident(id));
 
-            //Ask if the team wants to view another incident
-            Boolean another = ui.readYesNoOrExit("View another incident? (Y/N): ");
-            if (another == null || !another) { return; }
+            String another = ConsoleUI.readYesNo("\nView another incident? (Y/N): ");
+            if (!another.equals("Y")) { return; }
         }
     }
 
-    //This method will allow the team to mark its incidents as completed, one after another
+    //This method will allow the team to mark their incidents as completed
     private void markIncidentsComplete() throws RescueSystemException {
         while (true) {
             List<RescueIncident> assigned = getAssignedIncidents();
             if (assigned.isEmpty()) {
-                ui.printInfo("There are no incidents assigned to your team.");
+                System.out.println("There are no incidents assigned to your team.");
                 return;
             }
-            ui.printIncidentTable("Assigned incidents", assigned);
 
-            //Select the incident that should be marked as completed
-            RescueIncident incident = readAssignedIncident("Enter the incident ID to mark as completed (or 0 to go back): ");
-            if (incident == null) { return; }
+            System.out.println("\nAssigned incidents:");
+            ConsoleUI.printIncidentTable(assigned);
 
+            //Obtain an incident that is assigned to the team
+            String id = ConsoleUI.readLine("\nEnter the incident ID to mark as completed (or 0 to go back): ").toUpperCase();
+            if (id.equals("0")) { return; }
+            if (!loggedInTeam.getActiveIncidents().contains(id)) {
+                System.out.println("Incident is not in your assigned list. Re-enter an incident ID or enter 0 to go back.");
+                continue;
+            }
+
+            //Mark the incident as completed
             try {
-                //Mark the incident as completed using the team manager
-                teamManager.markIncidentComplete(incident.getIncidentID(), incidentManager, loggedInTeam.getTeamID());
-                ui.printSuccess("Incident " + incident.getIncidentID() + " is marked as completed.");
+                teamManager.markIncidentComplete(id, incidentManager, loggedInTeam.getTeamID());
+                System.out.println("Incident " + id + " is marked as completed.");
             } catch (RescueSystemException e) {
-                ui.printError(e.getMessage());
+                System.out.println("Error: " + e.getMessage());
             }
 
-            //Ask if the team wants to mark another incident as completed
-            Boolean another = ui.readYesNoOrExit("Mark another incident as completed? (Y/N): ");
-            if (another == null || !another) { return; }
+            String another = ConsoleUI.readYesNo("Mark another incident as completed? (Y/N): ");
+            if (!another.equals("Y")) { return; }
         }
     }
 
-    //Helper methods
-
-    //This method will return the incidents the logged in team is working on, highest priority first
+    //This method will return all the active incidents of the logged in team
     private List<RescueIncident> getAssignedIncidents() throws RescueSystemException {
-        List<RescueIncident> list = new ArrayList<>();
+        List<RescueIncident> assigned = new ArrayList<>();
         for (String id : loggedInTeam.getActiveIncidents()) {
-            list.add(incidentManager.searchIncident(id));
+            assigned.add(incidentManager.searchIncident(id));
         }
-        return ui.sortByPriority(list);
-    }
-
-    //This method will ask for an incident ID until it is one of the team's incidents (null if the user entered 0)
-    private RescueIncident readAssignedIncident(String prompt) throws RescueSystemException {
-        while (true) {
-            String id = ui.readLine(prompt).toUpperCase();
-            if (id.equals(ConsoleUI.EXIT)) { return null; }
-
-            if (loggedInTeam.getActiveIncidents().contains(id)) {
-                return incidentManager.searchIncident(id);
-            }
-            ui.printError("Incident is not in your assigned list. Re-enter an incident ID or enter 0 to go back.");
-        }
+        ConsoleUI.sortByPriority(assigned);
+        return assigned;
     }
 }
