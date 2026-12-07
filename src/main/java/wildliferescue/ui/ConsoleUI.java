@@ -218,7 +218,7 @@ public class ConsoleUI {
 
     //This method will print the prompt and read one line of input from the user
     String readLine(String prompt) {
-        System.out.print(colour(CYAN, "  » ") + prompt);
+        System.out.print(colour(CYAN, "  > ") + prompt);
         if (!scanner.hasNextLine()) {
             //Input stream closed (e.g. Ctrl+D), exit safely
             printGoodbye();
@@ -244,8 +244,8 @@ public class ConsoleUI {
     //This method will print the 0 option inside the menu box, close the box and read the choice
     int readMenuChoice(int max, String zeroLabel) {
         String text = " " + colour(DIM, "0. " + zeroLabel);
-        System.out.println(colour(BLUE, "  │") + padRight(text, BOX_WIDTH) + colour(BLUE, "│"));
-        System.out.println(colour(BLUE, "  └" + "─".repeat(BOX_WIDTH) + "┘"));
+        System.out.println(colour(BLUE, "  |") + padRight(text, BOX_WIDTH) + colour(BLUE, "|"));
+        System.out.println(colour(BLUE, "  +" + "-".repeat(BOX_WIDTH) + "+"));
         return readInt("Select an option: ", 0, max);
     }
 
@@ -428,34 +428,34 @@ public class ConsoleUI {
 
     //This method will print the welcome banner of the system
     private void printBanner() {
-        String line = "═".repeat(BOX_WIDTH);
+        String line = "=".repeat(BOX_WIDTH);
         System.out.println();
-        System.out.println(colour(GREEN, "  ╔" + line + "╗"));
-        System.out.println(colour(GREEN, "  ║") + centre("", BOX_WIDTH) + colour(GREEN, "║"));
-        System.out.println(colour(GREEN, "  ║") + colour(BOLD, centre("🐾   U R B A N   W I L D L I F E   R E S C U E   🐾", BOX_WIDTH)) + colour(GREEN, "║"));
-        System.out.println(colour(GREEN, "  ║") + colour(DIM, centre("Rescue Coordination System", BOX_WIDTH)) + colour(GREEN, "║"));
-        System.out.println(colour(GREEN, "  ║") + centre("", BOX_WIDTH) + colour(GREEN, "║"));
-        System.out.println(colour(GREEN, "  ╚" + line + "╝"));
+        System.out.println(colour(GREEN, "  +" + line + "+"));
+        System.out.println(colour(GREEN, "  |") + centre("", BOX_WIDTH) + colour(GREEN, "|"));
+        System.out.println(colour(GREEN, "  |") + colour(BOLD, centre("U R B A N   W I L D L I F E   R E S C U E", BOX_WIDTH)) + colour(GREEN, "|"));
+        System.out.println(colour(GREEN, "  |") + colour(DIM, centre("Rescue Coordination System", BOX_WIDTH)) + colour(GREEN, "|"));
+        System.out.println(colour(GREEN, "  |") + centre("", BOX_WIDTH) + colour(GREEN, "|"));
+        System.out.println(colour(GREEN, "  +" + line + "+"));
         System.out.println();
     }
 
     //This method will print the goodbye message when the system closes
     private void printGoodbye() {
         System.out.println();
-        System.out.println(colour(GREEN, "  Thank you for using Urban Wildlife Rescue. Goodbye! 🐾"));
+        System.out.println(colour(GREEN, "  Thank you for using Urban Wildlife Rescue. Goodbye!"));
         System.out.println();
     }
 
     //This method will print a boxed menu with numbered options
     void printMenu(String title, String... options) {
-        String line = "─".repeat(BOX_WIDTH);
+        String line = "-".repeat(BOX_WIDTH);
         System.out.println();
-        System.out.println(colour(BLUE, "  ┌" + line + "┐"));
-        System.out.println(colour(BLUE, "  │") + colour(BOLD, padRight(" " + title, BOX_WIDTH)) + colour(BLUE, "│"));
-        System.out.println(colour(BLUE, "  ├" + line + "┤"));
+        System.out.println(colour(BLUE, "  +" + line + "+"));
+        System.out.println(colour(BLUE, "  |") + colour(BOLD, padRight(" " + title, BOX_WIDTH)) + colour(BLUE, "|"));
+        System.out.println(colour(BLUE, "  +" + line + "+"));
         for (int i = 0; i < options.length; i++) {
             String text = " " + colour(CYAN, (i + 1) + ".") + " " + options[i];
-            System.out.println(colour(BLUE, "  │") + padRight(text, BOX_WIDTH) + colour(BLUE, "│"));
+            System.out.println(colour(BLUE, "  |") + padRight(text, BOX_WIDTH) + colour(BLUE, "|"));
         }
         //The 0 option and the bottom border are printed by readMenuChoice
     }
@@ -463,8 +463,8 @@ public class ConsoleUI {
     //This method will print the title of a section
     void printSectionTitle(String title) {
         System.out.println();
-        System.out.println("  " + colour(BOLD, colour(BLUE, "■ " + title)));
-        System.out.println("  " + colour(BLUE, "─".repeat(title.length() + 2)));
+        System.out.println("  " + colour(BOLD, colour(BLUE, "* " + title)));
+        System.out.println("  " + colour(BLUE, "-".repeat(title.length() + 2)));
     }
 
     //This method will print a boxed table and show the number of rows
@@ -485,25 +485,25 @@ public class ConsoleUI {
 
         System.out.println();
         System.out.println("  " + colour(BOLD, title) + (showCount ? colour(DIM, "  (" + rows.size() + ")") : ""));
-        System.out.println(colour(BLUE, "  " + tableLine("┌", "┬", "┐", widths)));
+        System.out.println(colour(BLUE, "  " + tableLine("+", "+", "+", widths)));
 
         //Print the header row
-        StringBuilder head = new StringBuilder(colour(BLUE, "  │"));
+        StringBuilder head = new StringBuilder(colour(BLUE, "  |"));
         for (int c = 0; c < headers.length; c++) {
-            head.append(" ").append(colour(BOLD, padRight(headers[c], widths[c]))).append(" ").append(colour(BLUE, "│"));
+            head.append(" ").append(colour(BOLD, padRight(headers[c], widths[c]))).append(" ").append(colour(BLUE, "|"));
         }
         System.out.println(head);
-        System.out.println(colour(BLUE, "  " + tableLine("├", "┼", "┤", widths)));
+        System.out.println(colour(BLUE, "  " + tableLine("+", "+", "+", widths)));
 
         //Print each row of the table
         for (String[] row : rows) {
-            StringBuilder sb = new StringBuilder(colour(BLUE, "  │"));
+            StringBuilder sb = new StringBuilder(colour(BLUE, "  |"));
             for (int c = 0; c < headers.length; c++) {
-                sb.append(" ").append(padRight(row[c], widths[c])).append(" ").append(colour(BLUE, "│"));
+                sb.append(" ").append(padRight(row[c], widths[c])).append(" ").append(colour(BLUE, "|"));
             }
             System.out.println(sb);
         }
-        System.out.println(colour(BLUE, "  " + tableLine("└", "┴", "┘", widths)));
+        System.out.println(colour(BLUE, "  " + tableLine("+", "+", "+", widths)));
     }
 
     //This method will print a boxed two column view for the details of one object
@@ -614,17 +614,17 @@ public class ConsoleUI {
     }
 
     //Helper methods which are used to print success, warning and info messages
-    void printSuccess(String message) { System.out.println("  " + colour(GREEN, "✔ " + message)); }
-    void printWarning(String message) { System.out.println("  " + colour(YELLOW, "⚠ " + message)); }
-    void printInfo(String message)    { System.out.println("  " + colour(CYAN, "ℹ ") + message); }
+    void printSuccess(String message) { System.out.println("  " + colour(GREEN, "[OK] " + message)); }
+    void printWarning(String message) { System.out.println("  " + colour(YELLOW, "[!] " + message)); }
+    void printInfo(String message)    { System.out.println("  " + colour(CYAN, "[i] ") + message); }
 
     //This method will print an error message
     //Some exceptions hold several errors on separate lines, so each line is shown
     void printError(String message) {
         String[] lines = (message == null ? "Something went wrong" : message).split("\n");
-        System.out.println("  " + colour(RED, "✘ " + lines[0]));
+        System.out.println("  " + colour(RED, "[X] " + lines[0]));
         for (int i = 1; i < lines.length; i++) {
-            System.out.println("    " + colour(RED, "• " + lines[i]));
+            System.out.println("    " + colour(RED, "- " + lines[i]));
         }
     }
 
@@ -699,7 +699,7 @@ public class ConsoleUI {
     private String tableLine(String left, String middle, String right, int[] widths) {
         StringBuilder sb = new StringBuilder(left);
         for (int c = 0; c < widths.length; c++) {
-            sb.append("─".repeat(widths[c] + 2));
+            sb.append("-".repeat(widths[c] + 2));
             sb.append(c == widths.length - 1 ? right : middle);
         }
         return sb.toString();
