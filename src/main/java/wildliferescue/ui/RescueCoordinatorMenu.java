@@ -832,7 +832,7 @@ public class RescueCoordinatorMenu {
         try {
             new GenerateIncidentReport(incidentManager).generateReport();
             System.out.println("Report saved in the reports folder.");
-        } catch (RescueSystemException | IOException e) {
+        } catch (IOException e) {
             System.out.println("Error: Report generation failed - " + e.getMessage());
         }
     }

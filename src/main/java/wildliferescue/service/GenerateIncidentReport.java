@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import wildliferescue.exception.ReportGenerationException;
 import wildliferescue.model.RescueIncident;
 
 public class GenerateIncidentReport {
@@ -24,7 +23,7 @@ public class GenerateIncidentReport {
     }
 
     //This method will allow the user to generate a report of the recorded incidents
-    public boolean generateReport () throws ReportGenerationException, IOException{
+    public boolean generateReport () throws IOException{
         //Create a string object
         StringBuilder sb = new StringBuilder();
 
