@@ -1,6 +1,9 @@
 id,animal,condition,location,risk,numberOfAnimals,immediateDanger,requirements,status,priorityLevel,priorityScore,assignedTeamId,reporterName,reporterPhone,reporterEmail,reporterIsStaff
-I-0001,BIRD,INJURED,Nugegoda Market,MEDIUM,2,false,CARRIER,PENDING_ASSIGNMENT,MEDIUM,48,,Nimal Perera,0771234567,nimal@example.com,false
-I-0002,MAMMAL,TRAPPED,Borella Junction,HIGH,1,true,CLIMBING;CARRIER,ASSIGNED,CRITICAL,87,TEAM-0001,Kasun Silva,0712345678,kasun@example.com,true
+I-0002,MAMMAL,TRAPPED,Borella Junction,HIGH,1,true,CARRIER;CLIMBING,ASSIGNED,CRITICAL,87,TEAM-0001,Kasun Silva,0712345678,kasun@example.com,true
 I-0003,REPTILE,DISPLACED,Pannipitiya Road,LOW,1,false,,PENDING_ASSIGNMENT,LOW,25,,Amaya Fernando,0762345678,amaya@example.com,false
+I-0001,BIRD,INJURED,Nugegoda Market,MEDIUM,2,false,CARRIER,ASSIGNED,MEDIUM,48,TEAM-0002,Nimal Perera,0771234567,nimal@example.com,false
+I-0006,BIRD,INJURED,Colombo CCC,HIGH,10,true,CLIMBING;FIRST_AID,PENDING_ASSIGNMENT,CRITICAL,100,,Pulsitha,0761888888,pulsitha@gmail.com,false
+I-0007,MAMMAL,DISPLACED,Galle,MEDIUM,3,true,FIRST_AID;WATER_RESCUE,PENDING_ASSIGNMENT,HIGH,73,,Aditha,0719999999,aditha@out.com,true
 I-0004,BIRD,TRAPPED,Havelock Town,HIGH,3,true,CLIMBING,ASSIGNED,CRITICAL,90,TEAM-0002,Dilani Jayasuriya,0702345678,dilani@example.com,false
 I-0005,MAMMAL,ABANDONED,Kottawa Junction,MEDIUM,4,false,CARRIER,COMPLETED,MEDIUM,38,TEAM-0001,Ruwan Perera,0782345678,ruwan@example.com,true
+I-0008,BIRD,TRAPPED,Nugegoda,LOW,10,false,TRAP,PENDING_ASSIGNMENT,MEDIUM,42,,Aditha,0719999999,aditha@out.com,true
