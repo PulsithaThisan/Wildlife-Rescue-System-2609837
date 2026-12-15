@@ -54,11 +54,11 @@ mvn -version
 Clone the repository:
 
 ```bash
-git clone https://github.com/PulsithaThisan/urban_wildlife_rescue_system.git
+git clone https://github.com/PulsithaThisan/Wildlife-Rescue-System-2609837.git
 ```
 
 ```bash
-cd urban_wildlife_rescue_system
+cd Wildlife-Rescue-System-2609837
 ```
 
 Compile the project:
@@ -172,7 +172,7 @@ Tests cover the models, enums, CSV loading and saving, service classes (priority
 ## Project Structure
 
 ```
-urban_wildlife_rescue_system/
+Wildlife-Rescue-System-2609837/
 ├── data/                       CSV data files
 ├── reports/                    Generated incident reports
 ├── pom.xml                     Maven configuration
