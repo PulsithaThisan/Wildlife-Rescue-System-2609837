@@ -134,7 +134,7 @@ public class ConsoleUI {
             System.out.println("2. Rescue Team");
             System.out.println("3. Reporter");
             System.out.println("0. Exit");
-            int choice = readNumber("Select an option: ", 1, 3);
+            int choice = readNumber("\nSelect an option: ", 1, 3);
 
             switch (choice) {
                 case 1 -> new RescueCoordinatorMenu(coordinatorManager, memberManager, equipmentManager,
@@ -164,7 +164,9 @@ public class ConsoleUI {
             } catch (NumberFormatException e) {
                 //The error message is displayed below
             }
-            System.out.println("Please enter a number from " + min + " to " + max + " (or 0 to go back).");
+            System.out.println("Please enter a number from " + min + " to " + max + " (or 0 to go back).\n");
+            //The error above already leaves a blank line, so remove the one at the start of the prompt
+            prompt = prompt.stripLeading();
         }
     }
 
@@ -177,7 +179,9 @@ public class ConsoleUI {
             if (!input.isBlank() && (format == null || input.matches(format))) {
                 return input;
             }
-            System.out.println(errorMessage + " Try again or enter 0 to exit.");
+            System.out.println(errorMessage + " Try again or enter 0 to exit.\n");
+            //The error above already leaves a blank line, so remove the one at the start of the prompt
+            prompt = prompt.stripLeading();
         }
     }
 
@@ -188,7 +192,9 @@ public class ConsoleUI {
             if (input.equals("Y") || input.equals("N") || input.equals("0")) {
                 return input;
             }
-            System.out.println("Please enter Y or N (or 0 to exit).");
+            System.out.println("Please enter Y or N (or 0 to exit).\n");
+            //The error above already leaves a blank line, so remove the one at the start of the prompt
+            prompt = prompt.stripLeading();
         }
     }
 
@@ -204,7 +210,8 @@ public class ConsoleUI {
                 if (allowNone) {
                     return numbers;
                 }
-                System.out.println("Select at least one option or enter 0 to exit.");
+                System.out.println("Select at least one option or enter 0 to exit.\n");
+                prompt = prompt.stripLeading();
                 continue;
             }
 
@@ -226,7 +233,9 @@ public class ConsoleUI {
             if (valid) {
                 return numbers;
             }
-            System.out.println("Enter numbers from 1 to " + max + " separated by commas, or 0 to exit.");
+            System.out.println("Enter numbers from 1 to " + max + " separated by commas, or 0 to exit.\n");
+            //The error above already leaves a blank line, so remove the one at the start of the prompt
+            prompt = prompt.stripLeading();
         }
     }
 

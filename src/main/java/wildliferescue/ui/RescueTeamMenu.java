@@ -39,7 +39,7 @@ public class RescueTeamMenu {
                 loggedInTeam = teamManager.searchTeam(id);
                 break;
             } catch (TeamNotFoundException e) {
-                System.out.println(e.getMessage());
+                System.out.println(e.getMessage() + "\n");
             }
         }
 
@@ -55,7 +55,7 @@ public class RescueTeamMenu {
             System.out.println("2. View assigned incidents");
             System.out.println("3. Mark an incident as completed");
             System.out.println("0. Logout");
-            int choice = ConsoleUI.readNumber("Select an option: ", 1, 3);
+            int choice = ConsoleUI.readNumber("\nSelect an option: ", 1, 3);
 
             try {
                 switch (choice) {
@@ -77,7 +77,7 @@ public class RescueTeamMenu {
     private void viewAssignedIncidents() throws RescueSystemException {
         List<RescueIncident> assigned = getAssignedIncidents();
         if (assigned.isEmpty()) {
-            System.out.println("No incidents were assigned.");
+            System.out.println("\nNo incidents were assigned.");
             return;
         }
 
@@ -105,7 +105,7 @@ public class RescueTeamMenu {
         while (true) {
             List<RescueIncident> assigned = getAssignedIncidents();
             if (assigned.isEmpty()) {
-                System.out.println("There are no incidents assigned to your team.");
+                System.out.println("\nThere are no incidents assigned to your team.");
                 return;
             }
 

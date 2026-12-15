@@ -39,7 +39,7 @@ public class ReporterMenu {
             System.out.println("1. Report an incident");
             System.out.println("2. Report multiple incidents");
             System.out.println("0. Back");
-            int choice = ConsoleUI.readNumber("Select an option: ", 1, 2);
+            int choice = ConsoleUI.readNumber("\nSelect an option: ", 1, 2);
 
             switch (choice) {
                 case 1 -> reportIncident();
@@ -132,7 +132,7 @@ public class ReporterMenu {
                 animal = AnimalType.validateType(input);
                 break;
             } catch (InvalidAnimalTypeException e) {
-                System.out.println(e.getMessage());
+                System.out.println(e.getMessage() + "\n");
             }
         }
 

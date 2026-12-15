@@ -84,7 +84,7 @@ public class RescueCoordinatorMenu {
             System.out.println("6. Generate incident report");
             System.out.println("7. Concurrent processing");
             System.out.println("0. Logout");
-            int choice = ConsoleUI.readNumber("Select an option: ", 1, 7);
+            int choice = ConsoleUI.readNumber("\nSelect an option: ", 1, 7);
 
             switch (choice) {
                 case 1 -> coordinatorMenu();
@@ -119,7 +119,7 @@ public class RescueCoordinatorMenu {
             System.out.println("4. Edit a coordinator");
             System.out.println("5. Remove a coordinator");
             System.out.println("0. Back");
-            int choice = ConsoleUI.readNumber("Select an option: ", 1, 5);
+            int choice = ConsoleUI.readNumber("\nSelect an option: ", 1, 5);
             if (choice == 0) { return; }
 
             try {
@@ -154,6 +154,7 @@ public class RescueCoordinatorMenu {
 
     //This method will display all the coordinators sorted by ID
     private void viewAllCoordinators() {
+        System.out.println();
         if (coordinatorManager.getAllCoordinators().isEmpty()) {
             System.out.println("No coordinators have been registered.");
             return;
@@ -169,7 +170,7 @@ public class RescueCoordinatorMenu {
 
     //This method will allow the coordinator to search for a coordinator
     private void searchCoordinator() {
-        RescueCoordinator c = readCoordinator("Enter the coordinator ID (or 0 to go back): ");
+        RescueCoordinator c = readCoordinator("\nEnter the coordinator ID (or 0 to go back): ");
         if (c == null) { return; }
         System.out.println("\nStaff ID : " + c.getStaffID());
         System.out.println("Name     : " + c.getName());
@@ -223,7 +224,7 @@ public class RescueCoordinatorMenu {
             System.out.println("3. Search equipment");
             System.out.println("4. Remove equipment");
             System.out.println("0. Back");
-            int choice = ConsoleUI.readNumber("Select an option: ", 1, 4);
+            int choice = ConsoleUI.readNumber("\nSelect an option: ", 1, 4);
             if (choice == 0) { return; }
 
             try {
@@ -263,6 +264,7 @@ public class RescueCoordinatorMenu {
 
     //This method will display all the equipment sorted by ID
     private void viewAllEquipment() {
+        System.out.println();
         if (equipmentManager.getAllEquipment().isEmpty()) {
             System.out.println("No equipment has been registered.");
             return;
@@ -273,7 +275,7 @@ public class RescueCoordinatorMenu {
 
     //This method will allow the coordinator to search for an equipment
     private void searchEquipment() {
-        Equipment e = readEquipment("Enter the equipment ID (or 0 to go back): ");
+        Equipment e = readEquipment("\nEnter the equipment ID (or 0 to go back): ");
         if (e == null) { return; }
         System.out.println("\nEquipment ID : " + e.getEquipmentId());
         System.out.println("Name         : " + e.getName());
@@ -306,7 +308,7 @@ public class RescueCoordinatorMenu {
             System.out.println("4. Edit a member");
             System.out.println("5. Remove a member");
             System.out.println("0. Back");
-            int choice = ConsoleUI.readNumber("Select an option: ", 1, 5);
+            int choice = ConsoleUI.readNumber("\nSelect an option: ", 1, 5);
             if (choice == 0) { return; }
 
             try {
@@ -343,6 +345,7 @@ public class RescueCoordinatorMenu {
 
     //This method will display all the members sorted by ID
     private void viewAllMembers() {
+        System.out.println();
         if (memberManager.getAllMembers().isEmpty()) {
             System.out.println("No members have been registered.");
             return;
@@ -353,7 +356,7 @@ public class RescueCoordinatorMenu {
 
     //This method will allow the coordinator to search for a member
     private void searchMember() {
-        TeamMember m = readMember("Enter the member ID (or 0 to go back): ");
+        TeamMember m = readMember("\nEnter the member ID (or 0 to go back): ");
         if (m == null) { return; }
         System.out.println("\nStaff ID : " + m.getStaffID());
         System.out.println("Name     : " + m.getName());
@@ -409,7 +412,7 @@ public class RescueCoordinatorMenu {
             System.out.println("5. Edit a team");
             System.out.println("6. Remove a team");
             System.out.println("0. Back");
-            int choice = ConsoleUI.readNumber("Select an option: ", 1, 6);
+            int choice = ConsoleUI.readNumber("\nSelect an option: ", 1, 6);
             if (choice == 0) { return; }
 
             try {
@@ -502,6 +505,7 @@ public class RescueCoordinatorMenu {
 
     //This method will display all the teams sorted by ID
     private void viewAllTeams() {
+        System.out.println();
         if (teamManager.getAllTeams().isEmpty()) {
             System.out.println("No teams have been registered.");
             return;
@@ -515,6 +519,7 @@ public class RescueCoordinatorMenu {
 
     //This method will display all the available teams
     private void viewAvailableTeams() {
+        System.out.println();
         if (teamManager.getAllTeams().isEmpty()) {
             System.out.println("No teams have been registered.");
         } else if (teamManager.getAvailableTeams().isEmpty()) {
@@ -526,7 +531,7 @@ public class RescueCoordinatorMenu {
 
     //This method will allow the coordinator to search for a team
     private void searchTeam() {
-        RescueTeam team = readTeam("Enter the team ID (or 0 to go back): ");
+        RescueTeam team = readTeam("\nEnter the team ID (or 0 to go back): ");
         if (team != null) {
             ConsoleUI.printTeamProfile(team);
         }
@@ -552,7 +557,7 @@ public class RescueCoordinatorMenu {
             System.out.println("9. Change maximum simultaneous incidents");
             System.out.println("10. Set available or unavailable");
             System.out.println("0. Back");
-            int choice = ConsoleUI.readNumber("Select an option: ", 1, 10);
+            int choice = ConsoleUI.readNumber("\nSelect an option: ", 1, 10);
             if (choice == 0) { return; }
 
             try {
@@ -661,7 +666,7 @@ public class RescueCoordinatorMenu {
             System.out.println("4. Assign a team to an incident");
             System.out.println("5. Cancel an incident");
             System.out.println("0. Back");
-            int choice = ConsoleUI.readNumber("Select an option: ", 1, 5);
+            int choice = ConsoleUI.readNumber("\nSelect an option: ", 1, 5);
             if (choice == 0) { return; }
 
             try {
@@ -681,6 +686,7 @@ public class RescueCoordinatorMenu {
 
     //This method will display all the incidents according to priority
     private void viewAllIncidents() {
+        System.out.println();
         List<RescueIncident> incidents = new ArrayList<>(incidentManager.getAllIncidents());
         if (incidents.isEmpty()) {
             System.out.println("No incidents recorded.");
@@ -692,6 +698,7 @@ public class RescueCoordinatorMenu {
 
     //This method will display all the pending incidents (already sorted by the incident manager)
     private void viewPendingIncidents() {
+        System.out.println();
         List<RescueIncident> pending = incidentManager.getAllPendingIncidents();
         if (pending.isEmpty()) {
             System.out.println("There are no incidents pending assignment.");
@@ -703,7 +710,7 @@ public class RescueCoordinatorMenu {
     //This method will allow the coordinator to search for an incident
     private void searchIncident() {
         while (true) {
-            String id = ConsoleUI.readLine("Enter the incident ID (or 0 to go back): ");
+            String id = ConsoleUI.readLine("\nEnter the incident ID (or 0 to go back): ");
             if (id.equals("0")) { return; }
             try {
                 ConsoleUI.printIncidentDetails(incidentManager.searchIncident(id));
@@ -716,6 +723,7 @@ public class RescueCoordinatorMenu {
 
     //This method will allow the coordinator to assign a suitable team to a pending incident
     private void assignTeam() throws RescueSystemException {
+        System.out.println();
         List<RescueIncident> pending = incidentManager.getAllPendingIncidents();
         if (pending.isEmpty()) {
             System.out.println("There are no incidents pending assignment.");
@@ -768,6 +776,7 @@ public class RescueCoordinatorMenu {
 
     //This method will allow the coordinator to cancel a pending or assigned incident
     private void cancelIncident() throws RescueSystemException {
+        System.out.println();
         //Only pending and assigned incidents can be cancelled
         List<RescueIncident> open = new ArrayList<>();
         for (RescueIncident i : incidentManager.getAllIncidents()) {
@@ -814,6 +823,7 @@ public class RescueCoordinatorMenu {
 
     //This method will generate a report of all the incidents and save it in the reports folder
     private void generateReport() {
+        System.out.println();
         if (incidentManager.getAllIncidents().isEmpty()) {
             System.out.println("No incidents have been recorded.");
             return;
@@ -834,11 +844,11 @@ public class RescueCoordinatorMenu {
             System.out.println("1. Recalculate the priority of all pending incidents");
             System.out.println("2. Find suitable teams for all pending incidents");
             System.out.println("0. Back");
-            int choice = ConsoleUI.readNumber("Select an option: ", 1, 2);
+            int choice = ConsoleUI.readNumber("\nSelect an option: ", 1, 2);
             if (choice == 0) { return; }
 
             if (incidentManager.getAllPendingIncidents().isEmpty()) {
-                System.out.println("There are no pending incidents.");
+                System.out.println("\nThere are no pending incidents.");
                 ConsoleUI.pause();
                 continue;
             }
@@ -905,6 +915,8 @@ public class RescueCoordinatorMenu {
                 return coordinatorManager.searchRescueCoordinator(id);
             } catch (CoordinatorNotFoundException e) {
                 System.out.println(e.getMessage());
+                //Leave a blank line before asking again (unless the prompt already starts with one)
+                if (!prompt.startsWith("\n")) { System.out.println(); }
             }
         }
     }
@@ -918,6 +930,8 @@ public class RescueCoordinatorMenu {
                 return memberManager.searchMember(id);
             } catch (MemberNotFoundException e) {
                 System.out.println(e.getMessage());
+                //Leave a blank line before asking again (unless the prompt already starts with one)
+                if (!prompt.startsWith("\n")) { System.out.println(); }
             }
         }
     }
@@ -931,6 +945,8 @@ public class RescueCoordinatorMenu {
                 return equipmentManager.searchEquipment(id);
             } catch (EquipmentNotFoundException e) {
                 System.out.println(e.getMessage());
+                //Leave a blank line before asking again (unless the prompt already starts with one)
+                if (!prompt.startsWith("\n")) { System.out.println(); }
             }
         }
     }
@@ -944,6 +960,8 @@ public class RescueCoordinatorMenu {
                 return teamManager.searchTeam(id);
             } catch (TeamNotFoundException e) {
                 System.out.println(e.getMessage());
+                //Leave a blank line before asking again (unless the prompt already starts with one)
+                if (!prompt.startsWith("\n")) { System.out.println(); }
             }
         }
     }
