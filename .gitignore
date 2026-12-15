@@ -1,2 +1,23 @@
-target/
+# macOS
 .DS_Store
+
+# Maven build output
+target/
+
+# Compiled Java and packages
+*.class
+*.jar
+*.war
+*.log
+
+# IDE settings
+.vscode/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# Generated incident reports (keep the folder)
+reports/*
+!reports/.gitkeep
