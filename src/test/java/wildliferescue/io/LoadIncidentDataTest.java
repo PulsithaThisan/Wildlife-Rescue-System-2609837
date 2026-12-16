@@ -7,6 +7,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
@@ -124,9 +125,22 @@ class LoadIncidentDataTest {
             fields[8] = status.name();
             fields[11] = team.getTeamID();
             assertEquals(status, load(String.join(",", fields)).searchIncident("I-0001").getStatus());
-            assertRejected(8, status.name());
+            if (status != IncidentStatus.CANCELED) {
+                assertRejected(8, status.name());
+            }
         }
         assertRejected(8, "PENDING_ASSIGNMENT", 11, "TEAM-0001");
+    }
+
+    @Test
+    void loadsCanceledIncidentsWithoutATeam() throws Exception {
+        String[] fields = validFields();
+        fields[8] = IncidentStatus.CANCELED.name();
+
+        RescueIncident incident = load(String.join(",", fields)).searchIncident("I-0001");
+
+        assertEquals(IncidentStatus.CANCELED, incident.getStatus());
+        assertNull(incident.getRescueTeam());
     }
 
     @Test

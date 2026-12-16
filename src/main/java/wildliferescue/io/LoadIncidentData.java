@@ -127,7 +127,8 @@ public class LoadIncidentData {
                     throw new IncidentLoadingException(
                         "Row %d: a pending incident cannot have a team".formatted(rowNum));
                 }
-                if (formatStatus != IncidentStatus.PENDING_ASSIGNMENT && assignedTeamID == null) {
+                if (formatStatus != IncidentStatus.PENDING_ASSIGNMENT
+                        && formatStatus != IncidentStatus.CANCELED && assignedTeamID == null) {
                     throw new IncidentLoadingException(
                         "Row %d: a %s incident must have a team".formatted(rowNum, formatStatus));
                 }
